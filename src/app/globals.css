@@ -1120,7 +1120,7 @@ fieldset:disabled .qb-option { cursor: default; }
   .qb-stat { padding: 1rem; }
   .qb-stat-value { font-size: 1.7rem; }
   .qb-quick { display: flex; flex-wrap: wrap; }
-  .qb-quick > :first-child { grid-column: auto; }
+  .qb-quick > { grid-column: auto; }
   .qb-quick > * { padding-left: 1.4rem; padding-right: 1.4rem; }
   .qb-group-head { flex-direction: row; align-items: center; }
   .qb-desktop-only { display: block; }

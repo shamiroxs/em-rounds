@@ -59,7 +59,6 @@ export default async function QBankPage() {
     <div className="qb-wrap">
       <div>
         <h1 className="page-title">Question Bank</h1>
-        <p className="muted-copy">Single-best-answer practice with explanations.</p>
       </div>
 
       <div className="qb-quick">
@@ -70,7 +69,7 @@ export default async function QBankPage() {
         <Link href="/qbank/browse?state=bookmarked" className="secondary-button">
           Bookmarks ({o.bookmarked_questions})
         </Link> */}
-        <Link href="/qbank/history" className="primary-button">Attempt history</Link>
+        <Link href="/qbank/history" className="secondary-button">Attempt history</Link>
       </div>
 
       <section aria-labelledby="qb-stats">
