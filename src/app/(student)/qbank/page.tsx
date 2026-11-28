@@ -191,7 +191,7 @@ export default async function QBankPage() {
                   </tbody>
                 </table>
               </div>
-              */}
+              
 
               <ul className="qb-topic-cards qb-mobile-only" aria-label={`Topics in ${g.subject_title}`}>
                 {g.topics.map((t) => {
@@ -219,6 +219,7 @@ export default async function QBankPage() {
                   );
                 })}
               </ul>
+              */}
             </div>
           ))}
         </div>
