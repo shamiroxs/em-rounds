@@ -62,7 +62,7 @@ export default async function QBankPage() {
         <p className="muted-copy">Single-best-answer practice with explanations.</p>
       </div>
 
-      <div className="qb-actions">
+      <div className="qb-quick">
         <Link href="/qbank/browse" className="primary-button">Practise questions</Link>
         <Link href="/qbank/browse?state=unattempted" className="secondary-button">Not yet attempted</Link>
         <Link href="/qbank/browse?state=incorrect" className="secondary-button">Review incorrect</Link>
@@ -144,7 +144,8 @@ export default async function QBankPage() {
                   <Link href={`/qbank/browse?scope=s:${g.subject_id}`} className="secondary-button">Practise subject</Link>
                 )}
               </div>
-              <div className="qb-table-wrap" style={{ marginTop: "0.8rem" }}>
+
+              <div className="qb-table-wrap qb-desktop-only" style={{ marginTop: "0.8rem" }}>
                 <table className="qb-table">
                   <thead>
                     <tr>
@@ -182,6 +183,33 @@ export default async function QBankPage() {
                   </tbody>
                 </table>
               </div>
+
+              <ul className="qb-topic-cards qb-mobile-only" aria-label={`Topics in ${g.subject_title}`}>
+                {g.topics.map((t) => {
+                  const s = strengthOf(t.attempts, t.correct_attempts);
+                  return (
+                    <li key={t.topic_id} className="qb-topic-card">
+                      <div className="qb-topic-card-head">
+                        <span className="qb-topic-title">{t.topic_title}</span>
+                        {s !== "too-few" && <span className="qb-chip" data-tone={s}>{STRENGTH_LABEL[s]}</span>}
+                      </div>
+                      <p className="qb-topic-numbers">
+                        <span>{t.available} question{t.available === 1 ? "" : "s"}</span>
+                        <span>{t.attempts} attempt{t.attempts === 1 ? "" : "s"}</span>
+                        <span>{t.unique_answered} unique</span>
+                      </p>
+                      <AccuracyBar pct={accuracy(t.correct_attempts, t.attempts)} />
+                      {t.available > 0 ? (
+                        <Link href={`/qbank/browse?scope=t:${t.topic_id}`} className="secondary-button" style={{ justifyContent: "center" }}>
+                          Practise this topic
+                        </Link>
+                      ) : (
+                        <span className="muted-copy" style={{ fontSize: "0.85rem" }}>No questions available yet</span>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ))}
         </div>

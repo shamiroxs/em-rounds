@@ -1084,3 +1084,45 @@ fieldset:disabled .qb-option { cursor: default; }
 .qb-result[data-ok="true"] { border: 1px solid var(--success-border); background: var(--success-bg); color: var(--success-text); }
 .qb-result[data-ok="false"] { border: 1px solid var(--danger-border); background: var(--danger-bg); color: var(--danger-text); }
 .qb-explain { margin: 0; color: var(--text); line-height: 1.75; white-space: pre-wrap; }
+
+/* =====================================================================
+   Question bank: mobile fixes. Placed last so they override the rules above.
+   Cause of the old problem: a wide table made the page wider than the phone.
+   ===================================================================== */
+.qb-wrap { grid-template-columns: minmax(0, 1fr); }
+.qb-wrap > *, .qb-card, .qb-item { min-width: 0; }
+.qb-card, .qb-item, .qb-stem, .qb-option-text, .qb-snippet { overflow-wrap: anywhere; }
+
+/* Two statistic cards per row on phones */
+.qb-stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.qb-stat { padding: 0.85rem; }
+.qb-stat-value { font-size: 1.45rem; }
+
+/* Quick action buttons: a tidy grid on phones */
+.qb-quick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.qb-quick > :first-child { grid-column: 1 / -1; }
+.qb-quick > * { justify-content: center; text-align: center; padding-left: 0.8rem; padding-right: 0.8rem; }
+
+/* Subject header stacks on phones */
+.qb-group-head { flex-direction: column; align-items: stretch; }
+.qb-group-head > .secondary-button { justify-content: center; }
+
+/* Topics: cards on phones, table from tablet width up */
+.qb-desktop-only { display: none; }
+.qb-topic-cards { list-style: none; margin: 0.8rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.qb-topic-card { display: grid; gap: 0.5rem; border: 1px solid var(--border); border-radius: 0.9rem; background: var(--surface-raised); padding: 0.85rem; }
+.qb-topic-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.6rem; }
+.qb-topic-title { font-weight: 650; }
+.qb-topic-numbers { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; margin: 0; color: var(--muted); font-size: 0.8rem; }
+
+@media (min-width: 768px) {
+  .qb-stat-grid { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: 0.75rem; }
+  .qb-stat { padding: 1rem; }
+  .qb-stat-value { font-size: 1.7rem; }
+  .qb-quick { display: flex; flex-wrap: wrap; }
+  .qb-quick > :first-child { grid-column: auto; }
+  .qb-quick > * { padding-left: 1.4rem; padding-right: 1.4rem; }
+  .qb-group-head { flex-direction: row; align-items: center; }
+  .qb-desktop-only { display: block; }
+  .qb-mobile-only { display: none; }
+}
