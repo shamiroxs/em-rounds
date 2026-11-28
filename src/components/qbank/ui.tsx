@@ -10,11 +10,11 @@ export function StatCard({ label, value, note }: { label: string; value: string 
   );
 }
 
-export function AccuracyBar({ pct }: { pct: number | null }) {
+export function AccuracyBar({ pct, label = "Accuracy" }: { pct: number | null; label?: string }) {
   if (pct === null) return <span className="muted-copy">—</span>;
   return (
     <div className="qb-bar-row">
-      <div className="qb-bar" role="img" aria-label={`Accuracy ${pct} percent`}>
+      <div className="qb-bar" role="img" aria-label={`${label} ${pct} percent`}>
         <span style={{ width: `${pct}%` }} />
       </div>
       <span>{pct}%</span>

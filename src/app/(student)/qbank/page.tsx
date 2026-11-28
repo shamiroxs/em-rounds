@@ -18,6 +18,10 @@ const STRENGTH_LABEL = {
   weak: "Needs work",
 } as const;
 
+// Percentage of available questions attempted at least once (never above 100).
+const progressPct = (answered: number, available: number): number | null =>
+  available > 0 ? Math.min(100, Math.round((answered / available) * 100)) : null;
+
 export default async function QBankPage() {
   const { supabase } = await requireUser();
   const { data, error } = await supabase.rpc("qbank_overview");
@@ -46,7 +50,8 @@ export default async function QBankPage() {
     );
   }
 
-  const overallAccuracy = accuracy(o.correct_attempts, o.total_attempts);
+  //const overallAccuracy = accuracy(o.correct_attempts, o.total_attempts);
+  const overallProgress = progressPct(o.unique_questions_answered, o.available_questions);
   const topics = o.topics.filter((t) => t.available > 0 || t.attempts > 0);
   const rated = topics.map((t) => ({ t, s: strengthOf(t.attempts, t.correct_attempts) }));
   const byAccuracy = (a: TopicStat, b: TopicStat) =>
@@ -82,8 +87,8 @@ export default async function QBankPage() {
           <StatCard label="Correct attempts" value={o.correct_attempts} />
           */}
           <StatCard
-            label="Accuracy"
-            value={overallAccuracy === null ? "—" : `${overallAccuracy}%`}
+            label="Attempted"
+            value={overallProgress === null ? "—" : `${overallProgress}%`}
           />
 
           {/**
@@ -146,7 +151,10 @@ export default async function QBankPage() {
                     {g.course_title} · {g.available} question{g.available === 1 ? "" : "s"} · {g.attempts} attempt{g.attempts === 1 ? "" : "s"}
                   </p>
                 </div>
-                <div style={{ minWidth: "9rem" }}><AccuracyBar pct={accuracy(g.correct_attempts, g.attempts)} /></div>
+                <div style={{ minWidth: "9rem" }}>
+                  <AccuracyBar pct={progressPct(g.unique_answered, g.available)} label="Attempted" />
+                </div>
+                {/** <div style={{ minWidth: "9rem" }}><AccuracyBar pct={accuracy(g.correct_attempts, g.attempts)} /></div> */}
                 {g.available > 0 && (
                   <Link href={`/qbank/browse?scope=s:${g.subject_id}`} className="secondary-button">Practise subject</Link>
                 )}
