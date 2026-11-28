@@ -135,7 +135,7 @@ export default async function QBankPage() {
       */}
 
       <section aria-labelledby="qb-topics">
-        <h2 id="qb-topics" className="section-title" style={{ fontSize: "1.05rem" }}>Subjects and topics</h2>
+        {/**<h2 id="qb-topics" className="section-title" style={{ fontSize: "1.05rem" }}>Subjects and topics</h2>*/}
         <div style={{ display: "grid", gap: "1rem" }}>
           {groups.map((g) => (
             <div key={g.subject_id} className="qb-card">
@@ -223,9 +223,6 @@ export default async function QBankPage() {
             </div>
           ))}
         </div>
-        <p className="muted-copy" style={{ fontSize: "0.8rem" }}>
-          Accuracy is correct attempts ÷ all attempts. Strengths and weaknesses need at least {MIN_ATTEMPTS_FOR_FEEDBACK} attempts in a topic.
-        </p>
       </section>
     </div>
   );
