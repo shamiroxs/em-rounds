@@ -152,7 +152,7 @@ export default async function QBankPage() {
                   </p>
                 </div>
                 <div style={{ minWidth: "9rem" }}>
-                  <AccuracyBar pct={progressPct(g.unique_answered, g.available)} label="Attempted" />
+                  <AccuracyBar pct={progressPct(g.unique_answered, g.available)} label="Attended" />
                 </div>
                 {/** <div style={{ minWidth: "9rem" }}><AccuracyBar pct={accuracy(g.correct_attempts, g.attempts)} /></div> */}
                 {g.available > 0 && (
