@@ -64,31 +64,38 @@ export default async function QBankPage() {
 
       <div className="qb-quick">
         <Link href="/qbank/browse" className="primary-button">Practise questions</Link>
+        {/**
         <Link href="/qbank/browse?state=unattempted" className="secondary-button">Not yet attempted</Link>
         <Link href="/qbank/browse?state=incorrect" className="secondary-button">Review incorrect</Link>
         <Link href="/qbank/browse?state=bookmarked" className="secondary-button">
           Bookmarks ({o.bookmarked_questions})
-        </Link>
-        <Link href="/qbank/history" className="secondary-button">Attempt history</Link>
+        </Link> */}
+        <Link href="/qbank/history" className="primary-button">Attempt history</Link>
       </div>
 
       <section aria-labelledby="qb-stats">
         <h2 id="qb-stats" className="section-title" style={{ fontSize: "1.05rem" }}>Your progress</h2>
         <div className="qb-stat-grid">
           <StatCard label="Questions available" value={o.available_questions} />
+          {/**
           <StatCard label="Unique questions answered" value={o.unique_questions_answered} note="Each question counted once" />
           <StatCard label="Total attempts" value={o.total_attempts} note="Includes repeat attempts" />
           <StatCard label="Correct attempts" value={o.correct_attempts} />
+          */}
           <StatCard
             label="Accuracy"
             value={overallAccuracy === null ? "—" : `${overallAccuracy}%`}
-            note="Correct attempts ÷ total attempts"
           />
+
+          {/**
           <StatCard label="Currently correct" value={o.currently_correct} note="Latest attempt was correct" />
+          */}
         </div>
       </section>
 
+      {/**}
       <section aria-labelledby="qb-focus">
+        
         <h2 id="qb-focus" className="section-title" style={{ fontSize: "1.05rem" }}>Strengths and weaknesses</h2>
         {weak.length === 0 && strong.length === 0 ? (
           <p className="muted-copy">
@@ -126,6 +133,7 @@ export default async function QBankPage() {
           </div>
         )}
       </section>
+      */}
 
       <section aria-labelledby="qb-topics">
         <h2 id="qb-topics" className="section-title" style={{ fontSize: "1.05rem" }}>Subjects and topics</h2>
@@ -145,6 +153,7 @@ export default async function QBankPage() {
                 )}
               </div>
 
+              {/**
               <div className="qb-table-wrap qb-desktop-only" style={{ marginTop: "0.8rem" }}>
                 <table className="qb-table">
                   <thead>
@@ -183,6 +192,7 @@ export default async function QBankPage() {
                   </tbody>
                 </table>
               </div>
+              */}
 
               <ul className="qb-topic-cards qb-mobile-only" aria-label={`Topics in ${g.subject_title}`}>
                 {g.topics.map((t) => {
