@@ -8,10 +8,13 @@ import { signFreeFile } from "@/lib/free-content";
 const NO_STORE = { "Cache-Control": "no-store", "X-Robots-Tag": "noindex" };
 
 // Returns a SHORT-LIVED signed URL for one published free file.
-// Step 1: the visitor's own session asks the database (RLS) whether the resource
+// Step 0: the caller must be signed in.
+// Step 1: the student's own session asks the database (RLS) whether the resource
 //         is a published resource of a published free course. Drafts, archived
 //         items and paid-course data are invisible to it.
 // Step 2: only then does the server read the private storage path and sign it.
+
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ resourceId: string }> },
@@ -21,6 +24,11 @@ export async function GET(
   if (!UUID_RE.test(resourceId)) return notFound();
 
   const supabase = await createClient();
+  // Signed-in users only.
+  const { data: claims } = await supabase.auth.getClaims();
+  if (typeof claims?.claims?.sub !== "string") {
+    return NextResponse.json({ error: "Please sign in." }, { status: 401, headers: NO_STORE });
+  }
   const { data: visible } = await supabase
     .from("free_resources")
     .select("id, resource_type")

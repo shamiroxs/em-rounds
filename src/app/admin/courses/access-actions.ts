@@ -66,8 +66,6 @@ export async function setCourseAccessMode(courseId: string, mode: string): Promi
   revalidatePath("/admin/courses");
   revalidatePath(`/admin/courses/${courseId}`);
   revalidatePath("/learn");
-  revalidatePath("/free");
-  revalidatePath(`/free/${course.slug}`);
   revalidatePath(`/learn/${course.slug}`);
   return { ok: true };
 }

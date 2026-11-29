@@ -16,7 +16,8 @@ export default async function FreeResourcePage({
   if (!UUID_RE.test(resourceId)) notFound();
 
   const supabase = await createClient();
-  // The database only returns a PUBLISHED resource of a PUBLISHED FREE course.
+  // This page sits in the student area, so the login is already required. The database
+  // also only returns a PUBLISHED resource of a PUBLISHED FREE course.
   const { data } = await supabase
     .from("free_resources")
     .select(FREE_RESOURCE_COLUMNS)
@@ -38,7 +39,7 @@ export default async function FreeResourcePage({
 
   return (
     <>
-      <Link href={`/free/${course.slug}`} className="text-link breadcrumb">
+      <Link href={`/learn/${course.slug}`} className="text-link breadcrumb">
         <ChevronLeft size={16} aria-hidden /> {course.title}
       </Link>
       <h1 className="page-title" style={{ marginTop: "0.75rem" }}>{resource.title}</h1>

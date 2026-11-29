@@ -82,9 +82,7 @@ function refresh(target: { courseId: string; subjectId: string | null; courseSlu
   revalidatePath(`/admin/courses/${target.courseId}`);
   if (target.subjectId) revalidatePath(`/admin/subjects/${target.subjectId}`);
   revalidatePath("/learn");
-  revalidatePath("/free");
   if (target.courseSlug) {
-    revalidatePath(`/free/${target.courseSlug}`);
     revalidatePath(`/learn/${target.courseSlug}`);
   }
 }

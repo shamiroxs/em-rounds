@@ -60,7 +60,7 @@ export default async function FreeResourceAdminPage({
 
       {status === "published" && !visibleToPublic && (
         <div className="error-box" role="status" style={{ marginBottom: "1rem" }}>
-          This resource is published, but its course is not a published free-access course, so visitors cannot see it yet.
+          This resource is published, but its course is not a published free-access course, so students cannot see it yet.
         </div>
       )}
 
@@ -87,7 +87,7 @@ export default async function FreeResourceAdminPage({
           <section className="surface-card" aria-labelledby="status-heading">
             <h2 id="status-heading" className="section-title admin-section-title">Publication</h2>
             <p className="muted-copy" style={{ marginBottom: "1rem", fontSize: "0.92rem" }}>
-              {status === "published" ? "This resource is visible to visitors." : status === "archived" ? "This resource is archived and hidden." : "This resource is a draft and hidden from visitors."}
+              {status === "published" ? "This resource is visible to students." : status === "archived" ? "This resource is archived and hidden." : "This resource is a draft and hidden from students."}
             </p>
             <ResourceStatusControls resourceId={resource.id} status={status} />
           </section>
@@ -96,7 +96,7 @@ export default async function FreeResourceAdminPage({
         <section className="surface-card" aria-labelledby="preview-heading">
           <h2 id="preview-heading" className="section-title admin-section-title">Preview</h2>
           <p className="muted-copy" style={{ marginBottom: "1rem", fontSize: "0.92rem" }}>
-            This is exactly what visitors see. Previewing works for drafts too.
+            This is exactly what students see. Previewing works for drafts too.
           </p>
           {type === "url" ? (
             link ? (

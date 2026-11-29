@@ -13,7 +13,7 @@ export function FreeResourceRows({ resources }: { resources: FreeResource[] }) {
   return (
     <div>
       {resources.map((r) => (
-        <Link key={r.id} href={`/free/resources/${r.id}`} className="lecture-row">
+        <Link key={r.id} href={`/learn/resources/${r.id}`} className="lecture-row">
           <Icon type={r.resource_type} />
           <span style={{ minWidth: 0, flex: 1 }}>
             <span className="lecture-title">{r.title}</span>
