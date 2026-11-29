@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { ExternalLink, FileText, Image as ImageIcon } from "lucide-react";
+import type { FreeResource } from "@/lib/free-content";
+import { TYPE_LABEL, formatBytes } from "@/lib/free-resources";
+
+function Icon({ type }: { type: FreeResource["resource_type"] }) {
+  if (type === "pdf") return <FileText size={20} aria-hidden style={{ flexShrink: 0 }} />;
+  if (type === "image") return <ImageIcon size={20} aria-hidden style={{ flexShrink: 0 }} />;
+  return <ExternalLink size={20} aria-hidden style={{ flexShrink: 0 }} />;
+}
+
+export function FreeResourceRows({ resources }: { resources: FreeResource[] }) {
+  return (
+    <div>
+      {resources.map((r) => (
+        <Link key={r.id} href={`/free/resources/${r.id}`} className="lecture-row">
+          <Icon type={r.resource_type} />
+          <span style={{ minWidth: 0, flex: 1 }}>
+            <span className="lecture-title">{r.title}</span>
+            {r.description && (
+              <span className="muted-copy" style={{ display: "block", fontSize: "0.85rem" }}>
+                {r.description.length > 120 ? r.description.slice(0, 120) + "…" : r.description}
+              </span>
+            )}
+          </span>
+          <span className="badge" style={{ marginLeft: "auto" }}>
+            {TYPE_LABEL[r.resource_type]}
+            {r.resource_type !== "url" && formatBytes(r.file_size_bytes) ? ` · ${formatBytes(r.file_size_bytes)}` : ""}
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+// Course-level resources, shown as one card. Subject-level resources are rendered
+// by the page inside each subject section with <FreeResourceRows />.
+export function CourseLevelResources({ resources }: { resources: FreeResource[] }) {
+  if (resources.length === 0) return null;
+  return (
+    <section className="surface-card" style={{ marginTop: "1.25rem" }} aria-labelledby="free-resources-heading">
+      <h2 id="free-resources-heading" className="section-title" style={{ fontSize: "1.15rem" }}>
+        Resources
+      </h2>
+      <div style={{ marginTop: "0.5rem" }}>
+        <FreeResourceRows resources={resources} />
+      </div>
+    </section>
+  );
+}

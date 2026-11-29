@@ -36,7 +36,7 @@ export default async function HomePage() {
   return (
     <>
       <h1 className="page-title">Welcome back</h1>
-      <p className="muted-copy">Take a moment, then pick up where you left off.</p>
+      <p className="muted-copy">Take a moment, then..</p>
 
       <div className="relief-card" role="img"
         aria-label="A circle slowly expanding and shrinking to guide a calm breath">

@@ -10,6 +10,8 @@ import { CourseForm } from "@/components/admin/courses/course-form";
 import { CourseStatusControls } from "@/components/admin/courses/course-status-controls";
 import { DeleteCourseButton } from "@/components/admin/courses/delete-course-button";
 import { ReorderButtons } from "@/components/admin/structure/reorder-buttons";
+import { AccessModeCard } from "@/components/admin/courses/access-mode-card";
+import { ResourceSection } from "@/components/admin/free-resources/resource-section";
 
 export const instant = false;
 
@@ -27,7 +29,7 @@ export default async function CourseDetailPage({
 
   const { data: course, error } = await staff.supabase
     .from("courses")
-    .select("id, slug, title, description, status, sort_order, created_at, updated_at")
+    .select("id, slug, title, description, status, sort_order, access_mode, created_at, updated_at")
     .eq("id", courseId)
     .maybeSingle();
 
@@ -92,6 +94,20 @@ export default async function CourseDetailPage({
           </p>
         </section>
 
+        {canPublish ? (
+          <section className="surface-card" aria-labelledby="access-heading">
+            <h2 id="access-heading" className="section-title admin-section-title">Course access</h2>
+            <AccessModeCard courseId={course.id} initialMode={course.access_mode === "free" ? "free" : "paid"} />
+          </section>
+        ) : (
+          <section className="surface-card" aria-labelledby="access-heading">
+            <h2 id="access-heading" className="section-title admin-section-title">Course access</h2>
+            <p className="muted-copy">
+              This is a {course.access_mode === "free" ? "free-access" : "paid-access"} course. Only an administrator can change this.
+            </p>
+          </section>
+        )}
+
         {canPublish && (
           <section className="surface-card" aria-labelledby="status-heading">
             <h2 id="status-heading" className="section-title admin-section-title">Publication</h2>
@@ -109,6 +125,14 @@ export default async function CourseDetailPage({
             />
           </section>
         )}
+
+        <ResourceSection
+          staff={staff}
+          courseId={course.id}
+          subjectId={null}
+          accessMode={course.access_mode}
+          courseArchived={status === "archived"}
+        />
 
         <section className="surface-card" aria-labelledby="subjects-heading">
           <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "0.8rem", marginBottom: "0.8rem" }}>

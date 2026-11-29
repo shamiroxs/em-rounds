@@ -4,6 +4,8 @@ import { CheckCircle2, ChevronLeft, Circle, Lock } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { bySort } from "@/lib/learning";
+import { groupBySubject, loadPublishedFreeResources } from "@/lib/free-content";
+import { CourseLevelResources, FreeResourceRows } from "@/components/free/free-resources";
 
 type LectureStub = { id: string; title: string; sort_order: number; topic_id: string };
 type TopicRow = { id: string; title: string; description: string | null; sort_order: number; status: string };
@@ -24,9 +26,9 @@ export default async function CoursePage({
   const { data: course } = await supabase
     .from("courses")
     .select(
-      `id, title, description,
+      `id, title, description, access_mode,
        subjects ( id, title, description, sort_order, status,
-         topics ( id, title, description, sort_order, status ) )`,
+        topics ( id, title, description, sort_order, status ) )`,
     )
     .eq("slug", courseSlug)
     .eq("status", "published")
@@ -39,6 +41,11 @@ export default async function CoursePage({
     target_course_id: course.id,
   });
   const hasAccess = access === true;
+  
+  // Free-access course: published free resources (database rules decide what is returned).
+  const isFree = course.access_mode === "free";
+  const freeResources = isFree ? await loadPublishedFreeResources(supabase, course.id) : [];
+  const { courseLevel, bySubject: freeBySubject } = groupBySubject(freeResources);
 
   const subjects = ((course.subjects ?? []) as unknown as SubjectRow[])
     .filter((s) => s.status === "published")
@@ -88,9 +95,14 @@ export default async function CoursePage({
         <ChevronLeft size={16} aria-hidden /> All courses
       </Link>
       <h1 className="page-title" style={{ marginTop: "0.75rem" }}>{course.title}</h1>
+            {isFree && (
+        <div style={{ margin: "0.25rem 0" }}><span className="badge badge-success">Free</span></div>
+      )}
       {course.description && <p className="prose-text muted-copy">{course.description}</p>}
 
-      {!hasAccess && (
+      <CourseLevelResources resources={courseLevel} />
+
+      {!hasAccess && (!isFree || total > 0) && (
         <div className="surface-card" style={{ marginTop: "1rem", display: "flex",
           gap: "1rem", alignItems: "center", flexWrap: "wrap" }}>
           <Lock size={22} aria-hidden />
@@ -114,7 +126,7 @@ export default async function CoursePage({
         </div>
       )}
 
-      {subjects.length === 0 && (
+        {subjects.length === 0 && freeResources.length === 0 && (
         <div className="empty-state" style={{ marginTop: "1.25rem" }}>
           <h2 className="section-title">Content coming soon</h2>
           <p>This course has no published subjects yet.</p>
@@ -126,6 +138,12 @@ export default async function CoursePage({
           <h2 className="section-title" style={{ fontSize: "1.25rem" }}>{subject.title}</h2>
           {subject.description && (
             <p className="muted-copy" style={{ fontSize: "0.9rem" }}>{subject.description}</p>
+          )}
+          {(freeBySubject.get(subject.id)?.length ?? 0) > 0 && (
+            <div className="surface-card" style={{ marginTop: "0.9rem", padding: "1rem" }}>
+              <h3 style={{ fontWeight: 700 }}>Resources</h3>
+              <FreeResourceRows resources={freeBySubject.get(subject.id) ?? []} />
+            </div>
           )}
           {subject.topics.map((topic) => {
             const lectures = lecturesByTopic.get(topic.id) ?? [];

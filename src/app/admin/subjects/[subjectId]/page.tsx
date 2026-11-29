@@ -11,6 +11,7 @@ import { SectionForm } from "@/components/admin/structure/section-form";
 import { SectionStatusControls } from "@/components/admin/structure/section-status-controls";
 import { DeleteSectionButton } from "@/components/admin/structure/delete-section-button";
 import { ReorderButtons } from "@/components/admin/structure/reorder-buttons";
+import { ResourceSection } from "@/components/admin/free-resources/resource-section";
 
 export const instant = false;
 
@@ -28,7 +29,7 @@ export default async function SubjectDetailPage({
 
   const { data, error } = await staff.supabase
     .from("subjects")
-    .select("id, course_id, slug, title, description, status, sort_order, created_at, updated_at, courses(id, title, status)")
+    .select("id, course_id, slug, title, description, status, access_mode, sort_order, created_at, updated_at, courses(id, title, status)")
     .eq("id", subjectId)
     .maybeSingle();
   if (error) {
@@ -37,7 +38,7 @@ export default async function SubjectDetailPage({
   if (!data) notFound();
 
   const subject = data;
-  const course = subject.courses as unknown as { id: string; title: string; status: string } | null;
+  const course = subject.courses as unknown as { id: string; title: string; status: string; access_mode: string } | null;
   const status = subject.status as ContentStatus;
   const canPublish = staff.can("content.publish");
   const canEdit = status === "draft" || canPublish;
@@ -120,6 +121,16 @@ export default async function SubjectDetailPage({
               missing={sectionMissingForPublish(subject)}
             />
           </section>
+        )}
+
+        {course && (
+          <ResourceSection
+            staff={staff}
+            courseId={subject.course_id}
+            subjectId={subject.id}
+            accessMode={course.access_mode}
+            courseArchived={course.status === "archived" || status === "archived"}
+          />
         )}
 
         <section className="surface-card" aria-labelledby="topics-heading">
