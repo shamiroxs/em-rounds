@@ -11,6 +11,7 @@ import { Breadcrumbs } from "@/components/admin/breadcrumbs";
 import { PageHeader, StatusBadge } from "@/components/admin/ui";
 import { QuestionEditor } from "@/components/admin/questions/question-editor";
 import { QuestionStatusControls } from "@/components/admin/questions/question-status-controls";
+import { DeleteQuestionButton } from "@/components/admin/questions/delete-question-button";
 
 export const instant = false;
 
@@ -44,6 +45,11 @@ export default async function QuestionDetailPage({
   // Editors may change drafts only. The server actions and the database enforce the same rule.
   const canEdit = status !== "archived" && (status === "draft" || canPublish);
   const topic = topics.find((t) => t.id === question.topic_id);
+
+  // A question can only be deleted if it was never published. Anything else is kept for
+  // students' history and can be archived instead.
+  const neverPublished = versions.every((v) => v.status === "draft");
+  const canDelete = staff.can("content.delete") && status !== "published";
 
   const missing = questionMissingForPublish({
     stem: latest.stem,
@@ -114,24 +120,24 @@ export default async function QuestionDetailPage({
           <h2 id="preview-heading" className="section-title admin-section-title">
             Preview, with answer key <span className="admin-badge" style={{ marginLeft: "0.5rem" }}>Staff only</span>
           </h2>
-          <p style={{ whiteSpace: "pre-wrap", marginTop: 0 }}>{latest.stem}</p>
+          <p className="admin-wrap-text" style={{ whiteSpace: "pre-wrap", marginTop: 0 }}>{latest.stem}</p>
           <ul style={{ listStyle: "none", margin: "0 0 1rem", padding: 0, display: "grid", gap: "0.5rem" }}>
             {options.map((o, i) => (
               <li key={o.id} style={{
-                display: "flex", gap: "0.6rem", alignItems: "flex-start", padding: "0.6rem 0.8rem",
+                display: "flex", gap: "0.6rem", alignItems: "flex-start", padding: "0.6rem 0.8rem", minWidth: 0,
                 border: "1px solid var(--border)", borderRadius: "0.7rem",
                 background: i === data.correctIndex ? "var(--success-bg)" : "var(--surface)",
               }}>
                 <strong>{o.label}</strong>
-                <span style={{ flex: 1 }}>{o.text}</span>
-                {i === data.correctIndex && <Check size={18} aria-label="Correct answer" />}
+                <span className="admin-wrap-text" style={{ flex: 1, minWidth: 0 }}>{o.text}</span>
+                {i === data.correctIndex && <Check size={18} aria-label="Correct answer" style={{ flex: "none" }} />}
               </li>
             ))}
           </ul>
           {data.explanation ? (
             <>
               <p className="field-label">Explanation</p>
-              <p className="muted-copy" style={{ whiteSpace: "pre-wrap", marginTop: 0 }}>{data.explanation}</p>
+              <p className="muted-copy admin-wrap-text" style={{ whiteSpace: "pre-wrap", marginTop: 0 }}>{data.explanation}</p>
             </>
           ) : (
             <p className="muted-copy">No explanation yet.</p>
@@ -160,7 +166,8 @@ export default async function QuestionDetailPage({
 
         <section className="surface-card" aria-labelledby="history-heading">
           <h2 id="history-heading" className="section-title admin-section-title">Version history</h2>
-          <div className="admin-table-wrap">
+
+          <div className="admin-table-wrap admin-wide-only">
             <table className="admin-table">
               <thead>
                 <tr>
@@ -184,7 +191,46 @@ export default async function QuestionDetailPage({
               </tbody>
             </table>
           </div>
+
+          <ul className="admin-version-cards admin-narrow-only" aria-label="Versions of this question">
+            {versions.map((v) => (
+              <li key={v.id} className="admin-version-card">
+                <div className="admin-version-head">
+                  <strong>Version {v.version_number}</strong>
+                  <StatusBadge status={v.status} />
+                </div>
+                <dl className="admin-version-meta">
+                  <dt>Difficulty</dt><dd style={{ textTransform: "capitalize" }}>{v.difficulty}</dd>
+                  <dt>Created</dt><dd>{formatDateTime(v.created_at)}</dd>
+                  <dt>Published</dt><dd>{formatDateTime(v.published_at)}</dd>
+                </dl>
+              </li>
+            ))}
+          </ul>
         </section>
+
+        {canDelete && (
+          <section className="surface-card" aria-labelledby="danger-heading">
+            <h2 id="danger-heading" className="section-title admin-section-title">Delete</h2>
+            {neverPublished ? (
+              <>
+                <p className="muted-copy" style={{ marginBottom: "1rem", fontSize: "0.92rem" }}>
+                  This question has never been published, so it can be deleted permanently. This
+                  also removes its answer key and explanation.
+                </p>
+                <DeleteQuestionButton
+                  questionId={question.id}
+                  label={question.question_code ? `Question ${question.question_code}` : "This question"}
+                />
+              </>
+            ) : (
+              <p className="muted-copy" style={{ margin: 0, fontSize: "0.92rem" }}>
+                This question has been published before, so it is kept for students&apos; answer
+                history and cannot be deleted. Use Archive in the Publication section to hide it instead.
+              </p>
+            )}
+          </section>
+        )}
 
         <Link href="/admin/questions" className="text-link">← Back to all questions</Link>
       </div>

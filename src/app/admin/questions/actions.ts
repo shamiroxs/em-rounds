@@ -225,3 +225,47 @@ export async function createTag(
   });
   return { ok: true, tag: data as { id: string; label: string } };
 }
+
+
+/**
+ * Permanently deletes a question that was NEVER published (administrators only).
+ * Anything that was ever published, or answered by a student, is kept for students'
+ * history and must be archived instead. The database function enforces this too.
+ */
+export async function deleteQuestion(
+  questionId: string,
+): Promise<{ ok: true; redirectTo: string } | { ok: false; error: string }> {
+  const auth = await authorizeAction("content.delete");
+  if (!auth.ok) return auth;
+  const { staff } = auth;
+  if (!UUID_RE.test(questionId)) return { ok: false, error: "Invalid question." };
+
+  const { data } = await staff.supabase
+    .from("questions")
+    .select("id, question_code, topic_id, status")
+    .eq("id", questionId)
+    .maybeSingle();
+  const question = data as { question_code: string | null; topic_id: string; status: string } | null;
+  if (!question) return { ok: false, error: "Question not found." };
+
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: "The server is not configured to delete questions." };
+
+  const { error } = await admin.rpc("admin_delete_question", {
+    p_question_id: questionId,
+    p_actor: staff.userId,
+  });
+  if (error) return { ok: false, error: mapRpcError(error).error };
+
+  // Only the code and topic are logged, never the question text or answers.
+  await writeAuditLog({
+    actorUserId: staff.userId,
+    action: "question.delete",
+    entityType: "question",
+    entityId: questionId,
+    details: { question_code: question.question_code, topic_id: question.topic_id },
+  });
+
+  revalidatePath("/admin/questions");
+  return { ok: true, redirectTo: "/admin/questions" };
+}

@@ -6,7 +6,7 @@ export default async function LearnPage() {
   const { supabase } = await requireUser();
   const { data: courses, error } = await supabase
     .from("courses")
-    .select("id, slug, title, description")
+    .select("id, slug, title, description, access_mode")
     .eq("status", "published")
     .order("sort_order")
     .order("title");
@@ -40,6 +40,9 @@ export default async function LearnPage() {
               <div className="course-cover" aria-hidden>
                 {c.title.charAt(0).toUpperCase()}
               </div>
+              {c.access_mode === "free" && (
+                <div><span className="badge badge-success">Free</span></div>
+              )}
               <h2 className="section-title" style={{ fontSize: "1.1rem" }}>
                 {c.title}
               </h2>

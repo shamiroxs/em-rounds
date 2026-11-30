@@ -162,25 +162,26 @@ export function QuestionEditor({
         <legend className="field-label">Answer options. Select the one correct answer.</legend>
         {options.map((text, i) => (
           <div key={i}>
-            <div style={{ display: "flex", gap: "0.6rem", alignItems: "center" }}>
+                        <div className="admin-option-row">
               <input
                 type="radio"
                 name="correct"
+                className="admin-option-radio"
                 checked={correctIndex === i}
                 onChange={() => setCorrectIndex(i)}
                 aria-label={`Mark option ${OPTION_LABELS[i]} as the correct answer`}
-                style={{ width: "1.2rem", height: "1.2rem", flex: "none" }}
               />
-              <span aria-hidden style={{ fontWeight: 700, width: "1.2rem" }}>{OPTION_LABELS[i]}</span>
-              <input
-                className="field-input"
+              <span aria-hidden className="admin-option-letter">{OPTION_LABELS[i]}</span>
+              <textarea
+                className="field-input admin-option-text"
+                rows={2}
                 value={text}
                 maxLength={500}
                 onChange={(e) => setOption(i, e.target.value)}
                 aria-label={`Option ${OPTION_LABELS[i]} text`}
                 aria-invalid={errors[`option_${i}`] ? true : undefined}
               />
-              <button type="button" className="admin-icon-btn" style={{ width: "2.5rem", height: "2.5rem", flex: "none" }}
+              <button type="button" className="admin-icon-btn"
                 aria-label={`Remove option ${OPTION_LABELS[i]}`} disabled={options.length <= OPTIONS_MIN}
                 onClick={() => removeOption(i)}>
                 <X size={16} aria-hidden />

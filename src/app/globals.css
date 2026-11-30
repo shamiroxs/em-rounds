@@ -1184,3 +1184,44 @@ fieldset:disabled .qb-option { cursor: default; }
 }
 .viewer-canvas { margin: 0 auto; background: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / 0.18); }
 .viewer-image { display: block; margin: 0 auto; height: auto; -webkit-user-drag: none; }
+
+/* =====================================================================
+   Administration: mobile fixes. Placed last so they override the rules above.
+   Cause: grids with no column limit grew to fit their widest content
+   (long dropdown labels, nowrap tables) and made the page wider than the phone.
+   ===================================================================== */
+.admin-form-grid { grid-template-columns: minmax(0, 1fr); }
+.admin-form-grid > *, .admin-form-row > * { min-width: 0; }
+.admin-form-row { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .admin-form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.admin-page-header > div { min-width: 0; }
+.admin-page-header .page-title, .admin-page-desc, .admin-wrap-text { overflow-wrap: anywhere; }
+select.field-input, input.field-input, textarea.field-input { max-width: 100%; min-width: 0; }
+
+/* Answer option rows in the question editor */
+.admin-option-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem 0.6rem; align-items: center; }
+.admin-option-radio { width: 1.5rem; height: 1.5rem; margin: 0; }
+.admin-option-letter { font-weight: 700; }
+.admin-option-text { min-height: 3rem; resize: vertical; }
+.admin-option-row .admin-option-text { grid-column: 1 / -1; grid-row: 2; }
+.admin-option-row .admin-icon-btn { grid-column: 3; grid-row: 1; width: 2.75rem; height: 2.75rem; }
+@media (min-width: 560px) {
+  .admin-option-row { grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: start; }
+  .admin-option-row .admin-option-text { grid-column: auto; grid-row: auto; }
+  .admin-option-row .admin-icon-btn { grid-column: auto; grid-row: auto; }
+  .admin-option-radio { margin-top: 0.55rem; }
+  .admin-option-letter { padding-top: 0.6rem; }
+}
+
+/* Tables become cards on phones; tables return from tablet width */
+.admin-wide-only { display: none; }
+.admin-version-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.admin-version-card { display: grid; gap: 0.5rem; border: 1px solid var(--border); border-radius: 0.9rem; background: var(--surface); padding: 0.8rem; }
+.admin-version-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.admin-version-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.25rem 0.9rem; margin: 0; font-size: 0.85rem; }
+.admin-version-meta dt { color: var(--muted); }
+.admin-version-meta dd { margin: 0; }
+@media (min-width: 768px) {
+  .admin-wide-only { display: block; }
+  .admin-narrow-only { display: none; }
+}
