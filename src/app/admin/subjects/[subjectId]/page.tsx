@@ -29,7 +29,7 @@ export default async function SubjectDetailPage({
 
   const { data, error } = await staff.supabase
     .from("subjects")
-    .select("id, course_id, slug, title, description, status, access_mode, sort_order, created_at, updated_at, courses(id, title, status)")
+    .select("id, course_id, slug, title, description, status, sort_order, created_at, updated_at, courses(id, title, status, access_mode)")
     .eq("id", subjectId)
     .maybeSingle();
   if (error) {
