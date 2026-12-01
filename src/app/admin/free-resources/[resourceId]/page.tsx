@@ -10,6 +10,8 @@ import { PageHeader, StatusBadge } from "@/components/admin/ui";
 import { ResourceForm } from "@/components/admin/free-resources/resource-form";
 import { DeleteResourceButton, ResourceStatusControls } from "@/components/admin/free-resources/resource-controls";
 import { SecureFileViewer } from "@/components/free/secure-file-viewer";
+import { ImageGallery } from "@/components/free/image-gallery";
+import { ImageManager } from "@/components/admin/free-resources/image-manager";
 
 export const instant = false;
 
@@ -38,6 +40,17 @@ export default async function FreeResourceAdminPage({
   const canEdit = status === "draft" || canPublish;
   const backHref = resource.subject_id ? `/admin/subjects/${resource.subject_id}` : `/admin/courses/${resource.course_id}`;
   const link = type === "url" ? safeHttpsUrl(resource.external_url) : null;
+
+    let images: { id: string; file_size_bytes: number }[] = [];
+  if (type === "image") {
+    const { data } = await staff.supabase
+      .from("free_resource_images")
+      .select("id, file_size_bytes")
+      .eq("resource_id", resource.id)
+      .order("sort_order")
+      .order("id");
+    images = (data ?? []) as { id: string; file_size_bytes: number }[];
+  }
 
   const visibleToPublic =
     status === "published" && course?.status === "published" && course?.access_mode === "free";
@@ -82,6 +95,18 @@ export default async function FreeResourceAdminPage({
             Created {formatDateTime(resource.created_at)} · Updated {formatDateTime(resource.updated_at)}
           </p>
         </section>
+                {type === "image" && (
+          <section className="surface-card" aria-labelledby="images-heading">
+            <h2 id="images-heading" className="section-title admin-section-title">Images</h2>
+            <ImageManager
+              resourceId={resource.id}
+              courseId={resource.course_id}
+              subjectId={resource.subject_id}
+              images={images}
+              canEdit={canEdit}
+            />
+          </section>
+        )}
 
         {canPublish && (
           <section className="surface-card" aria-labelledby="status-heading">
@@ -104,8 +129,10 @@ export default async function FreeResourceAdminPage({
             ) : (
               <div className="error-box" role="alert">The saved link is not a valid https address.</div>
             )
+                    ) : type === "image" ? (
+            <ImageGallery endpoint={`/api/admin/free-resources/${resource.id}/file`} imageIds={images.map((i) => i.id)} title={resource.title} />
           ) : (
-            <SecureFileViewer endpoint={`/api/admin/free-resources/${resource.id}/file`} type={type} title={resource.title} />
+            <SecureFileViewer endpoint={`/api/admin/free-resources/${resource.id}/file`} title={resource.title} />
           )}
         </section>
 

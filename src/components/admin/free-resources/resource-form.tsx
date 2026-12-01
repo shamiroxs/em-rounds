@@ -11,7 +11,9 @@ import {
   requestUploadTarget,
   updateResource,
 } from "@/app/admin/free-resources/actions";
-import { FILE_RULES, FREE_BUCKET, checkFileMeta, type ResourceType } from "@/lib/free-resources";
+import { createImageResource } from "@/app/admin/free-resources/image-actions";
+import { uploadImageFiles } from "@/components/admin/free-resources/upload-images";
+import { FILE_RULES, FREE_BUCKET, MAX_GALLERY_IMAGES, checkFileMeta, type ResourceType } from "@/lib/free-resources";
 import type { FieldErrors } from "@/lib/admin/validation";
 
 type CreateProps = {
@@ -30,7 +32,7 @@ type EditProps = {
 
 const TYPE_OPTIONS: { value: ResourceType; label: string }[] = [
   { value: "pdf", label: "PDF document" },
-  { value: "image", label: "Image" },
+  { value: "image", label: "Images (up to 15, slide through)" },
   { value: "url", label: "External link" },
 ];
 
@@ -42,6 +44,8 @@ export function ResourceForm(props: CreateProps | EditProps) {
   const [description, setDescription] = useState(isEdit ? props.initial.description : "");
   const [url, setUrl] = useState(isEdit ? props.initial.url : "");
   const [file, setFile] = useState<File | null>(null);
+  const [images, setImages] = useState<File[]>([]);
+  const [progress, setProgress] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,7 +80,42 @@ export function ResourceForm(props: CreateProps | EditProps) {
         return;
       }
 
-      // File upload: ask the server for permission, upload straight to private storage,
+      // Image gallery: upload every image (1 to 15), then create ONE resource holding them all.
+      if (type === "image") {
+        if (images.length < 1) {
+          setErrors({ file: "Choose at least one image." });
+          return;
+        }
+        if (images.length > MAX_GALLERY_IMAGES) {
+          setErrors({ file: `You can add at most ${MAX_GALLERY_IMAGES} images to one resource.` });
+          return;
+        }
+        const uploaded = await uploadImageFiles(props.courseId, props.subjectId, images, (d, t) =>
+          setProgress(`Uploading image ${Math.min(d + 1, t)} of ${t}…`),
+        );
+        if (!uploaded.ok) {
+          setFormError(uploaded.error);
+          return;
+        }
+        setProgress("Checking files…");
+        const created = await createImageResource({
+          courseId: props.courseId,
+          subjectId: props.subjectId,
+          title,
+          description,
+          paths: uploaded.paths,
+        });
+        if (!created.ok) {
+          setErrors(created.fieldErrors ?? {});
+          setFormError(created.error);
+          return;
+        }
+        toast.success("Draft image resource created.");
+        router.push(`/admin/free-resources/${created.data.id}`);
+        return;
+      }
+
+      // PDF upload: ask the server for permission, upload straight to private storage,
       // then let the server verify the file and save the record.
       if (!file) {
         setErrors({ file: "Choose a file to upload." });
@@ -127,6 +166,7 @@ export function ResourceForm(props: CreateProps | EditProps) {
       setFormError("Something went wrong. Please try again.");
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   }
 
@@ -140,7 +180,7 @@ export function ResourceForm(props: CreateProps | EditProps) {
       {!isEdit && (
         <div>
           <label className="field-label" htmlFor="rtype">Type</label>
-          <select id="rtype" className="field-input" value={type} disabled={busy} onChange={(e) => { setType(e.target.value as ResourceType); setFile(null); setErrors({}); }}>
+          <select id="rtype" className="field-input" value={type} disabled={busy} onChange={(e) => { setType(e.target.value as ResourceType); setFile(null); setImages([]); setErrors({}); }}>
             {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
@@ -169,15 +209,22 @@ export function ResourceForm(props: CreateProps | EditProps) {
 
       {!isEdit && type !== "url" && (
         <div>
-          <label className="field-label" htmlFor="rfile">File</label>
+          <label className="field-label" htmlFor="rfile">{type === "image" ? "Images" : "File"}</label>
           <input
             id="rfile"
             type="file"
             className="field-input"
             disabled={busy}
+            multiple={type === "image"}
             accept={type === "pdf" ? "application/pdf" : "image/png,image/jpeg,image/webp"}
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              if (type === "image") setImages(Array.from(e.target.files ?? []));
+              else setFile(e.target.files?.[0] ?? null);
+            }}
           />
+          {type === "image" && images.length > 0 && (
+            <p className="field-hint">{images.length} image{images.length === 1 ? "" : "s"} selected, shown in this order. You can reorder them after saving.</p>
+          )}
           <p className="field-hint">{FILE_RULES[type].label}. The file is stored privately and shown in the in-app viewer.</p>
           {err("file")}
         </div>
@@ -185,7 +232,7 @@ export function ResourceForm(props: CreateProps | EditProps) {
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
         <button type="submit" className="primary-button" disabled={busy}>
-          {busy ? (isEdit ? "Saving…" : "Uploading…") : isEdit ? "Save changes" : "Create draft resource"}
+          {busy ? (progress ?? (isEdit ? "Saving…" : "Uploading…")) : isEdit ? "Save changes" : "Create draft resource"}
         </button>
         <Link href={props.backHref} className="secondary-button">{isEdit ? "Back" : "Cancel"}</Link>
       </div>

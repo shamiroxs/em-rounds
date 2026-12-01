@@ -204,9 +204,9 @@ export async function createFileResource(input: {
   }
 
   const type = fileTypeForMime(storedMime);
-  if (!type) {
+  if (type !== "pdf") {
     await discard();
-    return { ok: false, error: "Unsupported file type." };
+    return { ok: false, error: "Only a PDF can be saved this way. Images are added as an image gallery." };
   }
 
   // 3. Save the record as a DRAFT with the caller's own session.
@@ -420,6 +420,9 @@ export async function deleteResource(resourceId: string): Promise<ResourceResult
   const { data: file } = admin
     ? await admin.from("free_resources").select("storage_path").eq("id", resourceId).maybeSingle()
     : { data: null };
+  const { data: images } = admin
+    ? await admin.from("free_resource_images").select("storage_path").eq("resource_id", resourceId)
+    : { data: null };
 
   const { data: deleted, error } = await staff.supabase
     .from("free_resources")
@@ -431,9 +434,18 @@ export async function deleteResource(resourceId: string): Promise<ResourceResult
   if (error) return { ok: false, error: dbError(error) };
   if (!deleted) return { ok: false, error: "The resource could not be deleted. Refresh and try again." };
 
-  if (admin && file?.storage_path) {
-    const { error: removeError } = await admin.storage.from(FREE_BUCKET).remove([file.storage_path]);
-    if (removeError) console.error("Storage cleanup failed:", removeError.message);
+    if (admin) {
+    const paths = Array.from(
+      new Set(
+        [file?.storage_path, ...(images ?? []).map((i) => i.storage_path)].filter(
+          (p): p is string => typeof p === "string" && p.length > 0,
+        ),
+      ),
+    );
+    if (paths.length > 0) {
+      const { error: removeError } = await admin.storage.from(FREE_BUCKET).remove(paths);
+      if (removeError) console.error("Storage cleanup failed:", removeError.message);
+    }
   }
 
   await writeAuditLog({

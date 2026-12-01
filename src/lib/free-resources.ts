@@ -5,6 +5,8 @@ import { cleanText, DESCRIPTION_MAX, TITLE_MAX, TITLE_MIN, type FieldErrors } fr
 export const FREE_BUCKET = "free-resources";
 export const SIGNED_URL_TTL_SECONDS = 60;
 
+export const MAX_GALLERY_IMAGES = 15;
+
 export type ResourceType = "pdf" | "image" | "url";
 export const RESOURCE_TYPES: readonly ResourceType[] = ["pdf", "image", "url"];
 
@@ -13,7 +15,7 @@ export const FILE_RULES = {
   image: {
     mimes: ["image/png", "image/jpeg", "image/webp"],
     maxBytes: 10 * 1024 * 1024,
-    label: "PNG, JPEG or WebP image (up to 10 MB)",
+    label: "PNG, JPEG or WebP images (up to 10 MB each, max 15 images)",
   },
 } as const;
 

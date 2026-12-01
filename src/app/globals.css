@@ -1225,3 +1225,25 @@ select.field-input, input.field-input, textarea.field-input { max-width: 100%; m
   .admin-wide-only { display: block; }
   .admin-narrow-only { display: none; }
 }
+
+
+/* ---------- Image gallery ---------- */
+.gallery-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+.gallery-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem; max-width: 18rem; }
+.gallery-dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-soft);
+  cursor: pointer;
+}
+.gallery-dot.is-active { background: var(--accent); border-color: var(--accent); }
+.gallery-dot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

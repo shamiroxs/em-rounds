@@ -1,12 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 
 // In-app image viewer: fit-to-screen by default, with zoom. No download button,
 // and the image is shown from memory (a blob), not from a stored file address.
-export function ImageViewer({ src, title }: { src: string; title: string }) {
+export function ImageViewer({
+  src,
+  title,
+  onSwipe,
+}: {
+  src: string;
+  title: string;
+  onSwipe?: (direction: -1 | 1) => void;
+}) {
   const [zoom, setZoom] = useState(1);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
   return (
     <div className="viewer-shell" role="group" aria-label={`Image viewer: ${title}`}>
       <div className="viewer-toolbar">
@@ -22,7 +31,21 @@ export function ImageViewer({ src, title }: { src: string; title: string }) {
           <Maximize2 size={16} aria-hidden />
         </button>
       </div>
-      <div className="viewer-stage" onContextMenu={(e) => e.preventDefault()}>
+      <div
+        className="viewer-stage"
+        onContextMenu={(e) => e.preventDefault()}
+        onTouchStart={(e) => {
+          touchStart.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touchStart.current;
+          touchStart.current = null;
+          if (!start || !onSwipe || zoom !== 1) return; // swipe only when not zoomed in
+          const dx = e.changedTouches[0].clientX - start.x;
+          const dy = e.changedTouches[0].clientY - start.y;
+          if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx < 0 ? 1 : -1);
+        }}
+      >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}

@@ -6,6 +6,7 @@ import { UUID_RE } from "@/lib/learning";
 import { safeHttpsUrl } from "@/lib/free-resources";
 import { FREE_RESOURCE_COLUMNS, type FreeResource } from "@/lib/free-content";
 import { SecureFileViewer } from "@/components/free/secure-file-viewer";
+import { ImageGallery } from "@/components/free/image-gallery";
 
 export default async function FreeResourcePage({
   params,
@@ -37,6 +38,19 @@ export default async function FreeResourcePage({
   const link = resource.resource_type === "url" ? safeHttpsUrl(resource.external_url) : null;
   if (resource.resource_type === "url" && !link) notFound();
 
+  // Gallery: the ids of the images, in slide order (the database only returns them
+  // for a resource the student may see). Files are fetched one by one in the browser.
+  let imageIds: string[] = [];
+  if (resource.resource_type === "image") {
+    const { data: images } = await supabase
+      .from("free_resource_images")
+      .select("id")
+      .eq("resource_id", resource.id)
+      .order("sort_order")
+      .order("id");
+    imageIds = (images ?? []).map((i) => i.id as string);
+  }
+
   return (
     <>
       <Link href={`/learn/${course.slug}`} className="text-link breadcrumb">
@@ -56,13 +70,14 @@ export default async function FreeResourcePage({
             </a>
           </div>
         ) : (
-          resource.resource_type !== "url" && (
-            <SecureFileViewer
-              endpoint={`/api/free-resources/${resource.id}/file`}
-              type={resource.resource_type}
-              title={resource.title}
-            />
-          )
+          <>
+            {resource.resource_type === "pdf" && (
+              <SecureFileViewer endpoint={`/api/free-resources/${resource.id}/file`} title={resource.title} />
+            )}
+            {resource.resource_type === "image" && (
+              <ImageGallery endpoint={`/api/free-resources/${resource.id}/file`} imageIds={imageIds} title={resource.title} />
+            )}
+          </>
         )}
       </div>
     </>
