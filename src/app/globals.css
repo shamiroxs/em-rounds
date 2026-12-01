@@ -1247,3 +1247,26 @@ select.field-input, input.field-input, textarea.field-input { max-width: 100%; m
 }
 .gallery-dot.is-active { background: var(--accent); border-color: var(--accent); }
 .gallery-dot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+
+/* ---------- AdSense banner ---------- */
+.ad-slot {
+  margin: 0 0 1rem;
+  min-height: 7rem; /* reserved so the page does not jump when the ad arrives */
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--surface-soft);
+  padding: 0.35rem 0.5rem 0.5rem;
+}
+.ad-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--subtle);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* Google marks the unit "unfilled" when it has no ad: collapse the whole box. */
+.ad-slot:has(ins[data-ad-status="unfilled"]) { display: none; }
+@media (min-width: 768px) { .ad-slot { min-height: 6.5rem; } }

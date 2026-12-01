@@ -1,6 +1,7 @@
 
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
+import { adsenseClientId } from "@/lib/ads/config";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
     "A structured medical education platform for emergency medicine learning and practice.",
   applicationName: "EM ROUNDS with PK",
   manifest: "/site.webmanifest",
+    // Lets Google verify site ownership. This is only a meta tag; it loads no ad script.
+  other: adsenseClientId ? { "google-adsense-account": adsenseClientId } : undefined,
   icons: {
     icon: [
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },

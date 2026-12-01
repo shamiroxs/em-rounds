@@ -2,14 +2,23 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Toaster } from "sonner";
 import { requireUser } from "@/lib/auth";
+import { getAdEligibility } from "@/lib/ads/eligibility";
+import { AdBanner } from "@/components/ads/ad-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BottomNav, TopNav } from "@/components/student-nav";
 import { CircleUser } from "lucide-react";
 
 // Checks the login inside a Suspense boundary, then shows the page.
 async function AuthGate({ children }: { children: React.ReactNode }) {
-  await requireUser();
-  return <>{children}</>;
+  // Ad eligibility is computed on the server for THIS request and THIS user, in
+  // parallel with the login check. A failed check means "no ads".
+  const [, ads] = await Promise.all([requireUser(), getAdEligibility()]);
+  return (
+    <>
+      {ads.eligible && <AdBanner clientId={ads.clientId} slot={ads.bannerSlot} />}
+      {children}
+    </>
+  );
 }
 
 function PageSkeleton() {
