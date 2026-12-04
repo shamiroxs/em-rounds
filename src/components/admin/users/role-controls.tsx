@@ -8,11 +8,6 @@ import { setUserRole } from "@/app/admin/users/actions";
 
 const ROLES = [
   {
-    code: "content_editor",
-    label: "Content editor",
-    grantText: "They will be able to create and edit DRAFT courses, lectures, questions and videos. They cannot publish, delete, see users or see the audit log.",
-  },
-  {
     code: "admin",
     label: "Administrator",
     grantText: "They will be able to publish and unpublish content, manage announcements and see users and the audit log. They cannot change roles. This is a powerful role: grant it only to people you trust.",
