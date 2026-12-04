@@ -188,7 +188,7 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
             <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>{fullPhone}</dd>
           </div>
           <div>
-            <dt className="field-hint" style={{ margin: 0 }}>Speciality</dt>
+            <dt className="field-hint" style={{ margin: 0 }}>Specialty</dt>
             <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>
               {values.specialty || "Not provided"}
             </dd>
@@ -324,7 +324,7 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
 
       <div>
         <label className="field-label" htmlFor={id("specialty")}>
-          Speciality <Required />
+          Specialty <Required />
         </label>
         <input
           id={id("specialty")}
