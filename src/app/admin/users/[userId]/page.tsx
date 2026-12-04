@@ -49,6 +49,39 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
           </p>
         </section>
 
+        <section className="surface-card" aria-labelledby="profile-heading">
+          <h2 id="profile-heading" className="section-title admin-section-title">
+            Contact & Professional Information
+          </h2>
+
+          <dl
+            style={{
+              margin: 0,
+              display: "grid",
+              gridTemplateColumns: "max-content 1fr",
+              gap: "0.7rem 1.2rem",
+              fontSize: "0.92rem",
+            }}
+          >
+            <dt className="muted-copy">Phone</dt>
+            <dd style={{ margin: 0 }}>
+              {user.phoneCountryCode && user.phoneNumber
+                ? `${user.phoneCountryCode} ${user.phoneNumber}`
+                : "—"}
+            </dd>
+
+            <dt className="muted-copy">Specialty</dt>
+            <dd style={{ margin: 0 }}>
+              {user.specialty ?? "—"}
+            </dd>
+
+            <dt className="muted-copy">Institute</dt>
+            <dd style={{ margin: 0 }}>
+              {user.institute ?? "—"}
+            </dd>
+          </dl>
+        </section>
+
         <section className="surface-card" aria-labelledby="roles-heading">
           <h2 id="roles-heading" className="section-title admin-section-title">Roles</h2>
           <p style={{ marginTop: 0, display: "flex", gap: "0.4rem", flexWrap: "wrap" }}>
