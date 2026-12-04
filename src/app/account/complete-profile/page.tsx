@@ -8,6 +8,8 @@ import { ProfileForm } from "@/components/profile/profile-form";
 import { CHECKOUT_PATH, safeInternalPath } from "@/lib/profile/redirect";
 import { getMissingProfileFields, PROFILE_SELECT } from "@/lib/profile/validation";
 
+export const instant = false;
+
 export const metadata = { title: "Complete your profile" };
 
 export default async function CompleteProfilePage({
