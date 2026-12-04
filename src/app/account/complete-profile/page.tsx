@@ -51,23 +51,9 @@ export default async function CompleteProfilePage({
         <p className="muted-copy mt-3 text-sm" style={{ display: "flex", gap: "0.5rem" }}>
           <ShieldCheck size={18} aria-hidden style={{ flexShrink: 0, marginTop: "0.15rem" }} />
           <span>
-            We need a few details before lifetime access can be purchased. They are used for your
-            purchase record and for contacting you about your account or payment, and are never
-            shown to other learners.
+            We need a few details before lifetime access can be purchased.
           </span>
         </p>
-
-        <div className="surface-card mt-6" role="status">
-          <p className="text-sm font-semibold">Still needed</p>
-          <ul className="muted-copy mt-2 text-sm" style={{ paddingLeft: "1.1rem", lineHeight: 1.7 }}>
-            {missing.map((m) => (
-              <li key={m.field}>
-                {m.label}
-                {m.reason === "invalid" ? " (the saved value needs correcting)" : ""}
-              </li>
-            ))}
-          </ul>
-        </div>
 
         <div className="surface-card mt-6">
           <ProfileForm

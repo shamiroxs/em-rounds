@@ -204,7 +204,7 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
 
       <div>
         <label className="field-label" htmlFor={id("specialty")}>
-          Specialty / professional category <Required />
+          Speciality <Required />
         </label>
         <input
           id={id("specialty")}
@@ -227,7 +227,7 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
 
       <div>
         <label className="field-label" htmlFor={id("institute")}>
-          Institute / college / hospital <Required />
+          Institute <Required />
         </label>
         <input
           id={id("institute")}
