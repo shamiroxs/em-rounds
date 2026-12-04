@@ -70,7 +70,7 @@ export default async function AccountPage() {
         </div>
 
         <div className="surface-card mt-6" id="profile">
-          <div className="mt-2">
+          <div className="mt-1">
             <ProfileForm
               title="Your profile"
               email={email}
