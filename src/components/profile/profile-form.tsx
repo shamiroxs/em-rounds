@@ -21,6 +21,7 @@ export type ProfileFormInitial = {
 };
 
 type Props = {
+  title?: string;
   startLocked?: boolean;
   initial: ProfileFormInitial;
   email?: string;
@@ -37,7 +38,7 @@ function Required() {
   );
 }
 
-export function ProfileForm({ initial, startLocked, email, next, submitLabel = "Save changes" }: Props) {
+export function ProfileForm({title, initial, startLocked, email, next, submitLabel = "Save changes" }: Props) {
   const router = useRouter();
   const uid = useId();
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -145,10 +146,21 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
 
     return (
       <div className="form-stack">
-        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.75rem" }}>
+          {title && (
+            <h2 className="section-title" style={{ fontSize: "1.1rem", margin: 0 }}>
+              {title}
+            </h2>
+          )}
           <button
             type="button"
             className="secondary-button"
+            style={{
+              fontSize: "0.875rem",
+              padding: "0.3rem 0.75rem",
+              minHeight: "unset",
+              lineHeight: 1.3,
+            }}
             onClick={() => {
               setSaved(false);
               setIsEditing(true);

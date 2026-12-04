@@ -70,7 +70,6 @@ export default async function AccountPage() {
         </div>
 
         <div className="surface-card mt-6" id="profile">
-          <h2 className="section-title" style={{ fontSize: "1.1rem" }}>Your profile</h2>
           {profileMissing.length > 0 && (
             <p className="muted-copy mt-2 text-sm" role="status">
               Some details are missing.
@@ -78,6 +77,7 @@ export default async function AccountPage() {
           )}
           <div className="mt-5">
             <ProfileForm
+              title="Your profile"
               email={email}
               startLocked={profileMissing.length === 0}
               initial={{
