@@ -196,14 +196,14 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
             </fieldset>
             <div>
               <label className="field-label" htmlFor="signup-specialty">
-                Specialty / professional category <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
+                Speciality <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
               </label>
               <input id="signup-specialty" required maxLength={PROFILE_LIMITS.specialty.max} placeholder="e.g. Emergency Medicine resident, MBBS intern" value={specialty} onChange={(event) => setSpecialty(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.specialty ? true : undefined} aria-describedby={fieldErrors.specialty ? "signup-specialty-error" : undefined} />
               {fieldErrors.specialty && <p id="signup-specialty-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.specialty}</p>}
             </div>
             <div>
               <label className="field-label" htmlFor="signup-institute">
-                Institute / college / hospital <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
+                Institute <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
               </label>
               <input id="signup-institute" required autoComplete="organization" maxLength={PROFILE_LIMITS.institute.max} value={institute} onChange={(event) => setInstitute(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.institute ? true : undefined} aria-describedby={fieldErrors.institute ? "signup-institute-error" : undefined} />
               {fieldErrors.institute && <p id="signup-institute-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.institute}</p>}

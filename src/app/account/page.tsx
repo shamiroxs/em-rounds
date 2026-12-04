@@ -73,8 +73,7 @@ export default async function AccountPage() {
           <h2 className="section-title" style={{ fontSize: "1.1rem" }}>Your profile</h2>
           {profileMissing.length > 0 && (
             <p className="muted-copy mt-2 text-sm" role="status">
-              Some details are missing. You can keep learning as usual, and we’ll ask you to
-              complete them before you purchase lifetime access.
+              Some details are missing.
             </p>
           )}
           <div className="mt-5">
