@@ -93,10 +93,10 @@ export default async function UsersPage({
               <thead>
                 <tr>
                   <th scope="col">User</th>
-                  <th scope="col">Specialty</th>
-                  <th scope="col">Institute</th>
                   <th scope="col">Roles</th>
                   <th scope="col">Access</th>
+                  <th scope="col">Specialty</th>
+                  <th scope="col">Institute</th>
                   <th scope="col">Joined</th>
                   <th scope="col">Last sign-in</th>
                 </tr>
@@ -108,8 +108,6 @@ export default async function UsersPage({
                       <Link href={`/admin/users/${u.id}`} className="text-link">{u.displayName ?? u.email ?? "Unnamed"}</Link>
                       {u.displayName && u.email && <div className="admin-stat-sub">{u.email}</div>}
                     </td>
-                    <td>{u.specialty ?? <span className="muted-copy">—</span>}</td>
-                    <td>{u.institute ?? <span className="muted-copy">—</span>}</td>
                     <td>
                       {u.roles.length === 0 ? (
                         <span className="muted-copy">Student</span>
@@ -120,6 +118,8 @@ export default async function UsersPage({
                       )}
                     </td>
                     <td>{accessLabel(u)}</td>
+                    <td>{u.specialty ?? <span className="muted-copy">—</span>}</td>
+                    <td>{u.institute ?? <span className="muted-copy">—</span>}</td>
                     <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(u.createdAt)}</td>
                     <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(u.lastSignInAt)}</td>
                   </tr>
