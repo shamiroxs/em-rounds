@@ -208,6 +208,11 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
 
   return (
     <form className="form-stack" onSubmit={handleSubmit} noValidate aria-busy={pending}>
+      {title && (
+        <h2 className="section-title" style={{ fontSize: "1.1rem", margin: 0 }}>
+          {title}
+        </h2>
+      )}
       <p className="field-hint" style={{ marginTop: 0 }}>
         Fields marked <span style={{ color: "var(--danger-text)" }}>*</span> are required.
       </p>
