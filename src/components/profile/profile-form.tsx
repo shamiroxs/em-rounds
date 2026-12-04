@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, useTransition, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useTransition, type CSSProperties, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateProfile } from "@/app/actions/profile";
@@ -40,15 +40,49 @@ function Required() {
 export function ProfileForm({ initial, startLocked, email, next, submitLabel = "Save changes" }: Props) {
   const router = useRouter();
   const uid = useId();
+  const nameInputRef = useRef<HTMLInputElement>(null);
   const [pending, startTransition] = useTransition();
-  const [values, setValues] = useState<ProfileFormInitial>({
+
+  const normalizedInitial: ProfileFormInitial = {
     ...initial,
     phoneCountryCode: initial.phoneCountryCode || DEFAULT_COUNTRY_CODE,
-  });
+  };
+
+  const [values, setValues] = useState<ProfileFormInitial>(normalizedInitial);
+  const [baseline, setBaseline] = useState<ProfileFormInitial>(normalizedInitial);
   const [errors, setErrors] = useState<ProfileFieldErrors>({});
   const [formError, setFormError] = useState("");
   const [saved, setSaved] = useState(false);
   const [isEditing, setIsEditing] = useState(!(startLocked ?? false));
+
+  const isDirty =
+    values.displayName !== baseline.displayName ||
+    values.phoneCountryCode !== baseline.phoneCountryCode ||
+    values.phoneNumber !== baseline.phoneNumber ||
+    values.specialty !== baseline.specialty ||
+    values.institute !== baseline.institute;
+
+  useEffect(() => {
+    if (isEditing) {
+      nameInputRef.current?.focus();
+    }
+  }, [isEditing]);
+
+  useEffect(() => {
+    if (!isEditing) return;
+
+    function handleKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setValues(baseline);
+        setErrors({});
+        setFormError("");
+        setIsEditing(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isEditing, baseline]);
 
   const set = (key: keyof ProfileFormInitial) => (value: string) => {
     setSaved(false);
@@ -85,6 +119,7 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
           return;
         }
         setSaved(true);
+        setBaseline(values);
         setIsEditing(false);
         toast.success("Profile saved.");
         if (result.redirectTo) {
@@ -103,12 +138,13 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
       .filter(Boolean)
       .join(" ") || undefined;
 
-  return (
-    <form className="form-stack" onSubmit={handleSubmit} noValidate aria-busy={pending}>
-      <p className="field-hint" style={{ marginTop: 0 }}>
-        Fields marked <span style={{ color: "var(--danger-text)" }}>*</span> are required.
-      </p>
-      {!isEditing ? (
+  if (!isEditing) {
+    const fullPhone = values.phoneNumber
+      ? `${values.phoneCountryCode} ${values.phoneNumber}`.trim()
+      : "Not provided";
+
+    return (
+      <div className="form-stack">
         <div style={{ display: "flex", justifyContent: "flex-end" }}>
           <button
             type="button"
@@ -121,17 +157,58 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
             Edit
           </button>
         </div>
-      ) : null}
+
+        <dl style={{ display: "grid", gap: "0.85rem", margin: 0 }}>
+          <div>
+            <dt className="field-hint" style={{ margin: 0 }}>Full name</dt>
+            <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>
+              {values.displayName || "Not provided"}
+            </dd>
+          </div>
+          {email !== undefined && (
+            <div>
+              <dt className="field-hint" style={{ margin: 0 }}>Email address</dt>
+              <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>{email}</dd>
+            </div>
+          )}
+          <div>
+            <dt className="field-hint" style={{ margin: 0 }}>Phone number</dt>
+            <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>{fullPhone}</dd>
+          </div>
+          <div>
+            <dt className="field-hint" style={{ margin: 0 }}>Speciality</dt>
+            <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>
+              {values.specialty || "Not provided"}
+            </dd>
+          </div>
+          <div>
+            <dt className="field-hint" style={{ margin: 0 }}>Institute</dt>
+            <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>
+              {values.institute || "Not provided"}
+            </dd>
+          </div>
+        </dl>
+
+        {saved && !next && <p role="status" className="success-box">Your profile has been saved.</p>}
+      </div>
+    );
+  }
+
+  return (
+    <form className="form-stack" onSubmit={handleSubmit} noValidate aria-busy={pending}>
+      <p className="field-hint" style={{ marginTop: 0 }}>
+        Fields marked <span style={{ color: "var(--danger-text)" }}>*</span> are required.
+      </p>
+
       <div>
         <label className="field-label" htmlFor={id("displayName")}>
           Full name <Required />
         </label>
         <input
+          ref={nameInputRef}
           id={id("displayName")}
           name="displayName"
-          disabled={!isEditing || pending}
-          readOnly={!isEditing}
-          style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
+          disabled={pending}
           className="field-input mt-2"
           autoComplete="name"
           maxLength={PROFILE_LIMITS.name.max}
@@ -174,9 +251,7 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
             <input
               id={id("code")}
               name="phoneCountryCode"
-              disabled={!isEditing || pending}
-              readOnly={!isEditing}
-              style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
+              disabled={pending}
               className="field-input"
               inputMode="tel"
               autoComplete="tel-country-code"
@@ -200,9 +275,7 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
             <input
               id={id("number")}
               name="phoneNumber"
-              disabled={!isEditing || pending}
-              readOnly={!isEditing}
-              style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
+              disabled={pending}
               className="field-input"
               type="tel"
               inputMode="tel"
@@ -234,9 +307,7 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
         <input
           id={id("specialty")}
           name="specialty"
-          disabled={!isEditing || pending}
-          readOnly={!isEditing}
-          style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
+          disabled={pending}
           className="field-input mt-2"
           placeholder="e.g. Emergency Medicine resident, MBBS intern"
           maxLength={PROFILE_LIMITS.specialty.max}
@@ -260,9 +331,7 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
         <input
           id={id("institute")}
           name="institute"
-          disabled={!isEditing || pending}
-          readOnly={!isEditing}
-          style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
+          disabled={pending}
           className="field-input mt-2"
           autoComplete="organization"
           maxLength={PROFILE_LIMITS.institute.max}
@@ -280,33 +349,27 @@ export function ProfileForm({ initial, startLocked, email, next, submitLabel = "
       </div>
 
       {formError && <p role="alert" className="error-box">{formError}</p>}
-      {saved && !next && <p role="status" className="success-box">Your profile has been saved.</p>}
 
-      {isEditing && (
-        <div style={{ display: "flex", gap: "0.5rem" }}>
-          <button type="submit" className="primary-button w-full" disabled={pending}>
-            {pending ? "Saving…" : submitLabel}
+      <div style={{ display: "flex", gap: "0.5rem" }}>
+        <button type="submit" className="primary-button w-full" disabled={pending || !isDirty}>
+          {pending ? "Saving…" : submitLabel}
+        </button>
+        {startLocked && (
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={pending}
+            onClick={() => {
+              setValues(baseline);
+              setErrors({});
+              setFormError("");
+              setIsEditing(false);
+            }}
+          >
+            Cancel
           </button>
-          {startLocked && (
-            <button
-              type="button"
-              className="secondary-button"
-              disabled={pending}
-              onClick={() => {
-                setValues({
-                  ...initial,
-                  phoneCountryCode: initial.phoneCountryCode || DEFAULT_COUNTRY_CODE,
-                });
-                setErrors({});
-                setFormError("");
-                setIsEditing(false);
-              }}
-            >
-              Cancel
-            </button>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </form>
   );
 }
