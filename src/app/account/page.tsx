@@ -110,23 +110,6 @@ export default async function AccountPage() {
               </Link>
             </>
           )}
-
-          {history.length > 0 && (
-            <div style={{ marginTop: "1.25rem" }}>
-              <h3 style={{ fontWeight: 700, fontSize: "0.95rem" }}>Payment history</h3>
-              {history.map((o) => (
-                <p key={o.id} className="muted-copy" style={{ fontSize: "0.85rem", marginTop: "0.3rem" }}>
-                  {new Date(o.paid_at ?? o.created_at).toLocaleDateString("en-IN")} ·{" "}
-                  {new Intl.NumberFormat("en-IN", {
-                    style: "currency",
-                    currency: String(o.currency).trim(),
-                    maximumFractionDigits: 0,
-                  }).format(Number(o.amount_minor) / 100)}{" "}
-                  · {o.status.replace("_", " ")}
-                </p>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
