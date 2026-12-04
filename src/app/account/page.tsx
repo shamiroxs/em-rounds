@@ -79,6 +79,7 @@ export default async function AccountPage() {
           <div className="mt-5">
             <ProfileForm
               email={email}
+              startLocked={profileMissing.length === 0}
               initial={{
                 displayName: profile?.display_name ?? "",
                 phoneCountryCode: profile?.phone_country_code ?? "",

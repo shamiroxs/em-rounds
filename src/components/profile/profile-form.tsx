@@ -21,6 +21,7 @@ export type ProfileFormInitial = {
 };
 
 type Props = {
+  startLocked?: boolean;
   initial: ProfileFormInitial;
   email?: string;
   /** Sanitised on the server before use. */
@@ -36,7 +37,7 @@ function Required() {
   );
 }
 
-export function ProfileForm({ initial, email, next, submitLabel = "Save changes" }: Props) {
+export function ProfileForm({ initial, startLocked, email, next, submitLabel = "Save changes" }: Props) {
   const router = useRouter();
   const uid = useId();
   const [pending, startTransition] = useTransition();
@@ -47,6 +48,7 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
   const [errors, setErrors] = useState<ProfileFieldErrors>({});
   const [formError, setFormError] = useState("");
   const [saved, setSaved] = useState(false);
+  const [isEditing, setIsEditing] = useState(!(startLocked ?? false));
 
   const set = (key: keyof ProfileFormInitial) => (value: string) => {
     setSaved(false);
@@ -83,6 +85,7 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
           return;
         }
         setSaved(true);
+        setIsEditing(false);
         toast.success("Profile saved.");
         if (result.redirectTo) {
           router.replace(result.redirectTo);
@@ -105,7 +108,20 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
       <p className="field-hint" style={{ marginTop: 0 }}>
         Fields marked <span style={{ color: "var(--danger-text)" }}>*</span> are required.
       </p>
-
+      {!isEditing ? (
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              setSaved(false);
+              setIsEditing(true);
+            }}
+          >
+            Edit
+          </button>
+        </div>
+      ) : null}
       <div>
         <label className="field-label" htmlFor={id("displayName")}>
           Full name <Required />
@@ -113,6 +129,9 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
         <input
           id={id("displayName")}
           name="displayName"
+          disabled={!isEditing || pending}
+          readOnly={!isEditing}
+          style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
           className="field-input mt-2"
           autoComplete="name"
           maxLength={PROFILE_LIMITS.name.max}
@@ -155,6 +174,9 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
             <input
               id={id("code")}
               name="phoneCountryCode"
+              disabled={!isEditing || pending}
+              readOnly={!isEditing}
+              style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
               className="field-input"
               inputMode="tel"
               autoComplete="tel-country-code"
@@ -178,6 +200,9 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
             <input
               id={id("number")}
               name="phoneNumber"
+              disabled={!isEditing || pending}
+              readOnly={!isEditing}
+              style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
               className="field-input"
               type="tel"
               inputMode="tel"
@@ -209,6 +234,9 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
         <input
           id={id("specialty")}
           name="specialty"
+          disabled={!isEditing || pending}
+          readOnly={!isEditing}
+          style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
           className="field-input mt-2"
           placeholder="e.g. Emergency Medicine resident, MBBS intern"
           maxLength={PROFILE_LIMITS.specialty.max}
@@ -232,6 +260,9 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
         <input
           id={id("institute")}
           name="institute"
+          disabled={!isEditing || pending}
+          readOnly={!isEditing}
+          style={!isEditing ? { opacity: 0.75, cursor: "not-allowed" } : undefined}
           className="field-input mt-2"
           autoComplete="organization"
           maxLength={PROFILE_LIMITS.institute.max}
@@ -251,9 +282,31 @@ export function ProfileForm({ initial, email, next, submitLabel = "Save changes"
       {formError && <p role="alert" className="error-box">{formError}</p>}
       {saved && !next && <p role="status" className="success-box">Your profile has been saved.</p>}
 
-      <button type="submit" className="primary-button w-full" disabled={pending}>
-        {pending ? "Saving…" : submitLabel}
-      </button>
+      {isEditing && (
+        <div style={{ display: "flex", gap: "0.5rem" }}>
+          <button type="submit" className="primary-button w-full" disabled={pending}>
+            {pending ? "Saving…" : submitLabel}
+          </button>
+          {startLocked && (
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={pending}
+              onClick={() => {
+                setValues({
+                  ...initial,
+                  phoneCountryCode: initial.phoneCountryCode || DEFAULT_COUNTRY_CODE,
+                });
+                setErrors({});
+                setFormError("");
+                setIsEditing(false);
+              }}
+            >
+              Cancel
+            </button>
+          )}
+        </div>
+      )}
     </form>
   );
 }
