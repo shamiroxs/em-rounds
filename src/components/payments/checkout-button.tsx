@@ -67,6 +67,12 @@ export function CheckoutButton() {
     try {
       const res = await fetch("/api/payments/create-order", { method: "POST" });
       const order = await res.json().catch(() => ({}));
+      if (res.status === 403 && order.code === "profile_incomplete" && typeof order.redirectTo === "string") {
+        toast.info("Please complete your profile before paying.");
+        router.push(order.redirectTo);
+        setBusy(false);
+        return;
+      }
       if (!res.ok) {
         toast.error(order.error ?? "Could not start checkout.");
         setBusy(false);

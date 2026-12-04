@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthedUser } from "@/lib/payments/server";
 import { PRODUCT_CODE } from "@/lib/payments/process";
+import { checkProfileCompleteness } from "@/lib/profile/server";
+import { completeProfileUrl, CHECKOUT_PATH } from "@/lib/profile/redirect";
 import { createRazorpayOrder, getRazorpayKeyId } from "@/lib/payments/razorpay";
 
 export async function POST() {
@@ -24,6 +26,25 @@ export async function POST() {
     .limit(1);
   if (existing && existing.length > 0) {
     return NextResponse.json({ error: "You already have lifetime access." }, { status: 409 });
+  }
+
+  // Profile completion is a prerequisite for creating a NEW order. The user id
+  // comes from the verified session; nothing in the request body is trusted.
+  // This does not affect verification or webhooks of orders that already exist.
+  const completeness = await checkProfileCompleteness(user.userId);
+  if (!completeness.ok) {
+    return NextResponse.json({ error: "Could not verify your profile. Please try again." }, { status: 503 });
+  }
+  if (completeness.missing.length > 0) {
+    return NextResponse.json(
+      {
+        error: "Please complete your profile before purchasing.",
+        code: "profile_incomplete",
+        missing: completeness.missing.map((m) => m.field),
+        redirectTo: completeProfileUrl(CHECKOUT_PATH),
+      },
+      { status: 403 },
+    );
   }
 
   // Price comes only from the database.

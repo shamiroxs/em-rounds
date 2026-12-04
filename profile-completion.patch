@@ -1,0 +1,1271 @@
+From 623344aa6a99d61ae9b37df42790051de2519ea4 Mon Sep 17 00:00:00 2001
+From: assistant <a@b.c>
+Date: Fri, 4 Dec 2026 06:37:50 +0000
+Subject: [PATCH] Profile fields and mandatory profile completion before
+ checkout
+
+---
+ USER_PROFILE_IMPLEMENTATION.md                | 106 +++++++
+ src/app/(student)/checkout/page.tsx           |  29 +-
+ src/app/account/complete-profile/page.tsx     |  87 ++++++
+ src/app/account/page.tsx                      |  28 +-
+ src/app/actions/profile.ts                    |  74 +++++
+ src/app/api/payments/create-order/route.ts    |  21 ++
+ src/components/auth/auth-form.tsx             |  90 +++++-
+ src/components/payments/checkout-button.tsx   |   6 +
+ src/components/profile/profile-form.tsx       | 271 ++++++++++++++++++
+ src/lib/profile/redirect.ts                   |  23 ++
+ src/lib/profile/server.ts                     |  22 ++
+ src/lib/profile/validation.ts                 | 209 ++++++++++++++
+ .../00018_profile_contact_fields.sql          |  96 +++++++
+ 13 files changed, 1054 insertions(+), 8 deletions(-)
+ create mode 100644 USER_PROFILE_IMPLEMENTATION.md
+ create mode 100644 src/app/account/complete-profile/page.tsx
+ create mode 100644 src/app/actions/profile.ts
+ create mode 100644 src/components/profile/profile-form.tsx
+ create mode 100644 src/lib/profile/redirect.ts
+ create mode 100644 src/lib/profile/server.ts
+ create mode 100644 src/lib/profile/validation.ts
+ create mode 100644 supabase/migrations/00018_profile_contact_fields.sql
+
+diff --git a/USER_PROFILE_IMPLEMENTATION.md b/USER_PROFILE_IMPLEMENTATION.md
+new file mode 100644
+index 0000000..0f9c3ad
+--- /dev/null
++++ b/USER_PROFILE_IMPLEMENTATION.md
+@@ -0,0 +1,106 @@
++# User Profile Enhancement & Mandatory Profile Completion
++
++> **Status: code written, NOT executed.** No lint, type-check, build, migration or
++> runtime test has been run for this change (by instruction). Section 9 lists what
++> you need to run.
++
++## 1. Fields and validation
++
++Stored on the existing `public.profiles` table (no second profile system):
++
++| Column | Rule |
++|---|---|
++| `display_name` (existing) | 2–100 chars after trim; DB cap 120 (NOT VALID, new writes only) |
++| `phone_country_code` | `+` and 1–3 digits, first digit 1–9 (e.g. `+91`) |
++| `phone_number` | national digits only, 4–14; code + number 8–15 digits (E.164 limit) |
++| `specialty` | free text, 2–100 chars |
++| `institute` | free text, 2–150 chars |
++
++Extra application rules (`src/lib/profile/validation.ts`):
++- Spaces, dashes, dots and brackets are stripped from numbers; `00`/`+` prefixes on the code are normalised.
++- A single leading trunk `0` is removed from the national number (not for `+39`, Italy).
++- `+91` requires a 10-digit mobile number starting 6–9.
++- Control characters are rejected; whitespace is collapsed.
++
++The same functions run in the browser (quick feedback) and on the server (authority).
++The DB `CHECK` constraints enforce format and length even for direct PostgREST calls.
++
++## 2. Migration — `supabase/migrations/00018_profile_contact_fields.sql`
++
++- Adds the four nullable columns (nullable so existing users are unaffected).
++- Adds CHECK constraints (format, pairing, length).
++- **Replaces the table-level `UPDATE` grant** on `profiles` with a column-level grant
++  limited to `display_name, avatar_url, phone_country_code, phone_number, specialty, institute`.
++  RLS policies are unchanged (`profiles_update_self` still requires `id = auth.uid()`).
++- Updates `handle_new_auth_user()` to copy the new fields from signup metadata **only if valid**
++  (signup metadata is client-controlled, so invalid values are dropped, never trusted).
++- Earlier migrations are untouched. **Not applied anywhere.**
++
++## 3. Registration (`src/components/auth/auth-form.tsx`)
++
++Signup now has phone (country code + number), specialty and institute, all required, with
++per-field accessible errors (`aria-invalid`, `aria-describedby`, `role="alert"`).
++Values go in `options.data`; the trigger stores them. Login/forgot/reset modes are unchanged.
++
++## 4. Account page (`/account`)
++
++New "Your profile" card with `ProfileForm`: name, read-only email, phone, specialty, institute.
++Saving calls the server action `updateProfile` (`src/app/actions/profile.ts`):
++- user id comes only from the verified session (`requireUser`); form `id` fields are ignored;
++- only the five fields are written, through the user's own Supabase client, so RLS and the column grant apply;
++- if a very old account has no profile row, it is created with the session-derived id.
++
++## 5. Mandatory checkout enforcement
++
++1. **UI/page:** `/checkout` (server component) loads the profile; if incomplete it redirects to
++   `/account/complete-profile?next=<return>`. Paid users see "You have lifetime access" first and are never prompted.
++2. **API (authoritative):** `POST /api/payments/create-order` calls `checkProfileCompleteness(session user id)`
++   before any order or Razorpay call. Incomplete → `403 { code: "profile_incomplete", missing, redirectTo }`.
++   Read failure → `503` (fails closed). The request body is not used.
++3. **Button:** `CheckoutButton` handles that 403 by sending the user to the completion page.
++4. **Return:** after saving, the user is returned to `/checkout`.
++
++Stored values are re-validated with the same rules, so a present-but-malformed value still counts as incomplete.
++
++`/api/payments/verify`, webhooks, reconciliation and entitlement code are **not modified**.
++Profile edits never touch existing orders.
++
++**Open redirect:** `safeInternalPath` accepts only same-origin relative paths (no `//`, no `\`, no
++control characters, parsed against a dummy origin); anything else falls back to `/checkout`.
++
++## 6. Existing users
++
++Nothing is forced. Their profile columns are `NULL`; sign-in, learning, Free Library, Question Bank and
++entitlements are unchanged. They are prompted only when starting a purchase, and can edit at `/account` any time.
++Nothing is auto-filled. Google sign-in users have no signup form, so they are also asked at checkout.
++
++## 7. Files
++
++New: `supabase/migrations/00018_profile_contact_fields.sql`, `src/lib/profile/{validation,redirect,server}.ts`,
++`src/app/actions/profile.ts`, `src/components/profile/profile-form.tsx`, `src/app/account/complete-profile/page.tsx`.
++Changed: `src/components/auth/auth-form.tsx`, `src/app/account/page.tsx`, `src/app/(student)/checkout/page.tsx`,
++`src/components/payments/checkout-button.tsx`, `src/app/api/payments/create-order/route.ts`.
++
++## 8. Privacy notes
++
++- Phone/specialty/institute are never logged or put in audit messages by this code.
++- Existing policy `profiles_read_self_or_admin` lets admins read profiles; that now includes these fields. Students cannot read others'.
++- The Admin Dashboard was not changed and does not display the new fields.
++
++## 9. Tests
++
++**None executed.** To run:
++- `npm run lint`, `npx tsc --noEmit`, `npm run build`.
++- Manual checklist: signup with each field blank/invalid; `+91 98765 43210`, `+44 7911 123456`, `+1 415 555 0132`, bad numbers;
++  existing user login; `/account` open with empty profile; checkout redirect; save returns to `/checkout`;
++  `curl -X POST /api/payments/create-order` with an incomplete session → 403; complete → order created;
++  try `supabase.from('profiles').update({ id: otherId })` / another user's row → blocked;
++  try updating `user_roles`/`entitlements` → blocked; paid user keeps access; verify/webhook for an in-flight order after editing the profile; dark mode + 375px width.
++
++## 10. Limitations
++
++- Phone validation is rule-based (no libphonenumber, to avoid a new dependency); country-specific numbering beyond India is length-checked only.
++- Phone is not OTP-verified.
++- Country-code suggestions are a short list; any valid code may be typed.
++- Google sign-in users are not asked at signup, only at checkout.
++- Razorpay is not pre-filled with the phone number.
+diff --git a/src/app/(student)/checkout/page.tsx b/src/app/(student)/checkout/page.tsx
+index c412f50..1b60f73 100644
+--- a/src/app/(student)/checkout/page.tsx
++++ b/src/app/(student)/checkout/page.tsx
+@@ -1,11 +1,19 @@
+ import Link from "next/link";
++import { redirect } from "next/navigation";
+ import { CheckCircle2 } from "lucide-react";
+ import { requireUser } from "@/lib/auth";
+ import { CheckoutButton } from "@/components/payments/checkout-button";
+ import { BackButton } from "@/components/back-button";
++import { checkProfileCompleteness } from "@/lib/profile/server";
++import { CHECKOUT_PATH, completeProfileUrl, safeInternalPath } from "@/lib/profile/redirect";
+ 
+-export default async function CheckoutPage() {
+-  const { supabase } = await requireUser();
++export default async function CheckoutPage({
++  searchParams,
++}: {
++  searchParams: Promise<{ next?: string }>;
++}) {
++  const { next } = await searchParams;
++  const { supabase, userId } = await requireUser();
+ 
+   const [accessRes, productRes] = await Promise.all([
+     supabase.rpc("has_platform_access"),
+@@ -37,6 +45,23 @@ export default async function CheckoutPage() {
+     );
+   }
+ 
++  // Profile must be complete before the payment button is shown. The create-order
++  // API enforces the same rule independently.
++  const completeness = await checkProfileCompleteness(userId);
++  if (completeness.ok && completeness.missing.length > 0) {
++    const safeNext = next ? safeInternalPath(next, "") : "";
++    const returnTo = safeNext ? `${CHECKOUT_PATH}?next=${encodeURIComponent(safeNext)}` : CHECKOUT_PATH;
++    redirect(completeProfileUrl(returnTo));
++  }
++  if (!completeness.ok) {
++    return (
++      <div className="empty-state">
++        <h1 className="section-title">Checkout is unavailable</h1>
++        <p>We couldn’t verify your profile right now. Please try again shortly.</p>
++      </div>
++    );
++  }
++
+   const price = new Intl.NumberFormat("en-IN", {
+     style: "currency",
+     currency: String(product.currency).trim(),
+diff --git a/src/app/account/complete-profile/page.tsx b/src/app/account/complete-profile/page.tsx
+new file mode 100644
+index 0000000..5a31151
+--- /dev/null
++++ b/src/app/account/complete-profile/page.tsx
+@@ -0,0 +1,87 @@
++import Link from "next/link";
++import { redirect } from "next/navigation";
++import { ShieldCheck } from "lucide-react";
++import { requireUser } from "@/lib/auth";
++import { SignOutButton } from "@/components/auth/sign-out-button";
++import { BackButton } from "@/components/back-button";
++import { ProfileForm } from "@/components/profile/profile-form";
++import { CHECKOUT_PATH, safeInternalPath } from "@/lib/profile/redirect";
++import { getMissingProfileFields, PROFILE_SELECT } from "@/lib/profile/validation";
++
++export const metadata = { title: "Complete your profile" };
++
++export default async function CompleteProfilePage({
++  searchParams,
++}: {
++  searchParams: Promise<{ next?: string }>;
++}) {
++  const { next: rawNext } = await searchParams;
++  const { supabase, userId, claims } = await requireUser();
++
++  // Only same-origin relative paths survive; anything else becomes the default.
++  const next = safeInternalPath(rawNext, CHECKOUT_PATH);
++
++  const { data: profile } = await supabase
++    .from("profiles")
++    .select(PROFILE_SELECT)
++    .eq("id", userId)
++    .maybeSingle();
++
++  const missing = getMissingProfileFields(profile);
++  if (missing.length === 0) {
++    // Nothing left to complete: continue to the purchase flow (or the account page
++    // if the visitor arrived here without a return destination).
++    redirect(rawNext ? next : "/account");
++  }
++
++  const email = typeof claims.email === "string" ? claims.email : "";
++
++  return (
++    <main className="app-shell">
++      <header className="site-header mx-auto flex max-w-5xl items-center justify-between px-5 py-6">
++        <Link href="/home" className="brand">EM ROUNDS <span className="brand-accent">with PK</span></Link>
++        <SignOutButton />
++      </header>
++      <section className="mx-auto px-5 py-10" style={{ maxWidth: "36rem" }}>
++        <BackButton fallbackHref="/account" />
++        <p className="eyebrow" style={{ marginTop: "1rem" }}>Before you pay</p>
++        <h1 className="mt-3 text-3xl font-bold">Complete your profile</h1>
++        <p className="muted-copy mt-3 text-sm" style={{ display: "flex", gap: "0.5rem" }}>
++          <ShieldCheck size={18} aria-hidden style={{ flexShrink: 0, marginTop: "0.15rem" }} />
++          <span>
++            We need a few details before lifetime access can be purchased. They are used for your
++            purchase record and for contacting you about your account or payment, and are never
++            shown to other learners.
++          </span>
++        </p>
++
++        <div className="surface-card mt-6" role="status">
++          <p className="text-sm font-semibold">Still needed</p>
++          <ul className="muted-copy mt-2 text-sm" style={{ paddingLeft: "1.1rem", lineHeight: 1.7 }}>
++            {missing.map((m) => (
++              <li key={m.field}>
++                {m.label}
++                {m.reason === "invalid" ? " (the saved value needs correcting)" : ""}
++              </li>
++            ))}
++          </ul>
++        </div>
++
++        <div className="surface-card mt-6">
++          <ProfileForm
++            email={email}
++            next={next}
++            submitLabel="Save and continue to checkout"
++            initial={{
++              displayName: profile?.display_name ?? "",
++              phoneCountryCode: profile?.phone_country_code ?? "",
++              phoneNumber: profile?.phone_number ?? "",
++              specialty: profile?.specialty ?? "",
++              institute: profile?.institute ?? "",
++            }}
++          />
++        </div>
++      </section>
++    </main>
++  );
++}
+diff --git a/src/app/account/page.tsx b/src/app/account/page.tsx
+index 557d758..7df183a 100644
+--- a/src/app/account/page.tsx
++++ b/src/app/account/page.tsx
+@@ -3,6 +3,8 @@ import { BookOpen, CheckCircle2, Lock, UserRound } from "lucide-react";
+ import { requireUser } from "@/lib/auth";
+ import { SignOutButton } from "@/components/auth/sign-out-button";
+ import { BackButton } from "@/components/back-button";
++import { ProfileForm } from "@/components/profile/profile-form";
++import { getMissingProfileFields } from "@/lib/profile/validation";
+ 
+ export const instant = false;
+ 
+@@ -17,7 +19,7 @@ export default async function AccountPage() {
+     { data: product },
+     { data: orders },
+   ] = await Promise.all([
+-    supabase.from("profiles").select("display_name, avatar_url").eq("id", userId).maybeSingle(),
++    supabase.from("profiles").select("display_name, avatar_url, phone_country_code, phone_number, specialty, institute").eq("id", userId).maybeSingle(),
+     supabase.rpc("is_admin"),
+     supabase.rpc("has_role", { required_role: "content_editor" }),
+     supabase.rpc("has_role", { required_role: "owner_admin" }),
+@@ -46,6 +48,8 @@ export default async function AccountPage() {
+       }).format(Number(product.amount_minor) / 100)
+     : null;
+ 
++  const profileMissing = getMissingProfileFields(profile);
++
+   const history = (orders ?? []).filter((o) => o.status !== "created" && o.status !== "cancelled");
+ 
+   return (
+@@ -65,6 +69,28 @@ export default async function AccountPage() {
+           <p className="role-pill mt-5">{role}</p>
+         </div>
+ 
++        <div className="surface-card mt-6" id="profile">
++          <h2 className="section-title" style={{ fontSize: "1.1rem" }}>Your profile</h2>
++          {profileMissing.length > 0 && (
++            <p className="muted-copy mt-2 text-sm" role="status">
++              Some details are missing. You can keep learning as usual, and we’ll ask you to
++              complete them before you purchase lifetime access.
++            </p>
++          )}
++          <div className="mt-5">
++            <ProfileForm
++              email={email}
++              initial={{
++                displayName: profile?.display_name ?? "",
++                phoneCountryCode: profile?.phone_country_code ?? "",
++                phoneNumber: profile?.phone_number ?? "",
++                specialty: profile?.specialty ?? "",
++                institute: profile?.institute ?? "",
++              }}
++            />
++          </div>
++        </div>
++
+         <div className="surface-card mt-6">
+           <h2 className="section-title" style={{ fontSize: "1.1rem" }}>Premium</h2>
+           {hasAccess === true ? (
+diff --git a/src/app/actions/profile.ts b/src/app/actions/profile.ts
+new file mode 100644
+index 0000000..7c6ed6d
+--- /dev/null
++++ b/src/app/actions/profile.ts
+@@ -0,0 +1,74 @@
++"use server";
++
++import { requireUser } from "@/lib/auth";
++import { createAdminClient } from "@/lib/supabase/admin";
++import { safeInternalPath } from "@/lib/profile/redirect";
++import {
++  validateProfileInput,
++  type ProfileFieldErrors,
++} from "@/lib/profile/validation";
++
++export type UpdateProfileResult =
++  | { ok: true; redirectTo: string | null }
++  | { ok: false; error?: string; fieldErrors?: ProfileFieldErrors };
++
++function field(formData: FormData, name: string): string {
++  const value = formData.get(name);
++  return typeof value === "string" ? value : "";
++}
++
++/**
++ * Updates the signed-in user's own profile.
++ *
++ * - The user id comes ONLY from the verified session; any "id"/"user_id" field
++ *   in the form is ignored.
++ * - Only the five self-service fields are ever written. Roles, entitlements,
++ *   orders and every other column are untouched.
++ * - Values are re-validated here regardless of browser validation.
++ * - Nothing personal is logged.
++ */
++export async function updateProfile(formData: FormData): Promise<UpdateProfileResult> {
++  const { supabase, userId } = await requireUser();
++
++  const parsed = validateProfileInput({
++    displayName: field(formData, "displayName"),
++    phoneCountryCode: field(formData, "phoneCountryCode"),
++    phoneNumber: field(formData, "phoneNumber"),
++    specialty: field(formData, "specialty"),
++    institute: field(formData, "institute"),
++  });
++  if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors };
++
++  const v = parsed.value;
++  const update = {
++    display_name: v.displayName,
++    phone_country_code: v.phoneCountryCode,
++    phone_number: v.phoneNumber,
++    specialty: v.specialty,
++    institute: v.institute,
++  };
++
++  // Runs as the user, so RLS (profiles_update_self) and the column-level grant apply.
++  const { data: updated, error } = await supabase
++    .from("profiles")
++    .update(update)
++    .eq("id", userId)
++    .select("id");
++
++  if (error) return { ok: false, error: "Could not save your profile. Please try again." };
++
++  if (!updated || updated.length === 0) {
++    // Very old accounts may have no profile row. Users have no INSERT policy,
++    // so create it with the trusted, session-derived id.
++    const admin = createAdminClient();
++    if (!admin) return { ok: false, error: "Could not save your profile. Please try again." };
++    const { error: insertError } = await admin
++      .from("profiles")
++      .upsert({ id: userId, ...update }, { onConflict: "id" });
++    if (insertError) return { ok: false, error: "Could not save your profile. Please try again." };
++  }
++
++  const rawNext = field(formData, "next");
++  const redirectTo = rawNext ? safeInternalPath(rawNext, "") || null : null;
++  return { ok: true, redirectTo };
++}
+diff --git a/src/app/api/payments/create-order/route.ts b/src/app/api/payments/create-order/route.ts
+index f69b4e5..b5527b9 100644
+--- a/src/app/api/payments/create-order/route.ts
++++ b/src/app/api/payments/create-order/route.ts
+@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
+ import { createAdminClient } from "@/lib/supabase/admin";
+ import { getAuthedUser } from "@/lib/payments/server";
+ import { PRODUCT_CODE } from "@/lib/payments/process";
++import { checkProfileCompleteness } from "@/lib/profile/server";
++import { completeProfileUrl, CHECKOUT_PATH } from "@/lib/profile/redirect";
+ import { createRazorpayOrder, getRazorpayKeyId } from "@/lib/payments/razorpay";
+ 
+ export async function POST() {
+@@ -26,6 +28,25 @@ export async function POST() {
+     return NextResponse.json({ error: "You already have lifetime access." }, { status: 409 });
+   }
+ 
++  // Profile completion is a prerequisite for creating a NEW order. The user id
++  // comes from the verified session; nothing in the request body is trusted.
++  // This does not affect verification or webhooks of orders that already exist.
++  const completeness = await checkProfileCompleteness(user.userId);
++  if (!completeness.ok) {
++    return NextResponse.json({ error: "Could not verify your profile. Please try again." }, { status: 503 });
++  }
++  if (completeness.missing.length > 0) {
++    return NextResponse.json(
++      {
++        error: "Please complete your profile before purchasing.",
++        code: "profile_incomplete",
++        missing: completeness.missing.map((m) => m.field),
++        redirectTo: completeProfileUrl(CHECKOUT_PATH),
++      },
++      { status: 403 },
++    );
++  }
++
+   // Price comes only from the database.
+   const { data: product } = await admin
+     .from("access_products")
+diff --git a/src/components/auth/auth-form.tsx b/src/components/auth/auth-form.tsx
+index a11fee3..d0eaae2 100644
+--- a/src/components/auth/auth-form.tsx
++++ b/src/components/auth/auth-form.tsx
+@@ -4,6 +4,13 @@ import Link from "next/link";
+ import { useRouter } from "next/navigation";
+ import { type FormEvent, useState } from "react";
+ import { createClient } from "@/lib/supabase/client";
++import {
++  COUNTRY_CODE_SUGGESTIONS,
++  DEFAULT_COUNTRY_CODE,
++  PROFILE_LIMITS,
++  validateProfileInput,
++  type ProfileFieldErrors,
++} from "@/lib/profile/validation";
+ 
+ type AuthMode = "login" | "signup" | "forgot" | "reset";
+ 
+@@ -19,6 +26,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
+   const [displayName, setDisplayName] = useState("");
+   const [email, setEmail] = useState("");
+   const [password, setPassword] = useState("");
++  const [phoneCountryCode, setPhoneCountryCode] = useState(DEFAULT_COUNTRY_CODE);
++  const [phoneNumber, setPhoneNumber] = useState("");
++  const [specialty, setSpecialty] = useState("");
++  const [institute, setInstitute] = useState("");
++  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
+   const [busy, setBusy] = useState(false);
+   const [error, setError] = useState("");
+   const [message, setMessage] = useState("");
+@@ -28,6 +40,25 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
+     setBusy(true);
+     setError("");
+     setMessage("");
++    setFieldErrors({});
++
++    // Signup collects the profile fields up front. The same rules are enforced
++    // again by the database trigger and before checkout.
++    let signupProfile: ReturnType<typeof validateProfileInput> | null = null;
++    if (mode === "signup") {
++      signupProfile = validateProfileInput({
++        displayName,
++        phoneCountryCode,
++        phoneNumber,
++        specialty,
++        institute,
++      });
++      if (!signupProfile.ok) {
++        setFieldErrors(signupProfile.errors);
++        setBusy(false);
++        return;
++      }
++    }
+ 
+     try {
+       const supabase = createClient();
+@@ -38,7 +69,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
+           email,
+           password,
+           options: {
+-            data: { full_name: displayName.trim() },
++            data: signupProfile?.ok
++              ? {
++                  full_name: signupProfile.value.displayName,
++                  phone_country_code: signupProfile.value.phoneCountryCode,
++                  phone_number: signupProfile.value.phoneNumber,
++                  specialty: signupProfile.value.specialty,
++                  institute: signupProfile.value.institute,
++                }
++              : { full_name: displayName.trim() },
+             emailRedirectTo: `${callbackUrl}?next=/learn`,
+           },
+         });
+@@ -119,10 +158,13 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
+ 
+       <form className="form-stack mt-7" onSubmit={handleSubmit}>
+         {mode === "signup" && (
+-          <label className="field-label">
+-            Full name
+-            <input required autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="field-input mt-2" />
+-          </label>
++          <div>
++            <label className="field-label" htmlFor="signup-name">
++              Full name <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
++            </label>
++            <input id="signup-name" required autoComplete="name" maxLength={PROFILE_LIMITS.name.max} value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.displayName ? true : undefined} aria-describedby={fieldErrors.displayName ? "signup-name-error" : undefined} />
++            {fieldErrors.displayName && <p id="signup-name-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.displayName}</p>}
++          </div>
+         )}
+         {needsEmail && (
+           <label className="field-label">
+@@ -130,6 +172,44 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
+             <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="field-input mt-2" />
+           </label>
+         )}
++        {mode === "signup" && (
++          <>
++            <fieldset style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
++              <legend className="field-label">
++                Phone number <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
++              </legend>
++              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
++                <div style={{ flex: "0 0 6.5rem" }}>
++                  <label htmlFor="signup-code" className="sr-only">Country code</label>
++                  <input id="signup-code" required inputMode="tel" autoComplete="tel-country-code" list="signup-codes" placeholder="+91" maxLength={6} value={phoneCountryCode} onChange={(event) => setPhoneCountryCode(event.target.value)} className="field-input" aria-invalid={fieldErrors.phone ? true : undefined} aria-describedby="signup-phone-hint" />
++                  <datalist id="signup-codes">
++                    {COUNTRY_CODE_SUGGESTIONS.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
++                  </datalist>
++                </div>
++                <div style={{ flex: 1, minWidth: 0 }}>
++                  <label htmlFor="signup-phone" className="sr-only">Phone number without country code</label>
++                  <input id="signup-phone" required type="tel" inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" maxLength={20} value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} className="field-input" aria-invalid={fieldErrors.phone ? true : undefined} aria-describedby="signup-phone-hint" />
++                </div>
++              </div>
++              <span id="signup-phone-hint" className="field-hint">Choose or type your country code, then enter the number without it.</span>
++              {fieldErrors.phone && <p role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.phone}</p>}
++            </fieldset>
++            <div>
++              <label className="field-label" htmlFor="signup-specialty">
++                Specialty / professional category <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
++              </label>
++              <input id="signup-specialty" required maxLength={PROFILE_LIMITS.specialty.max} placeholder="e.g. Emergency Medicine resident, MBBS intern" value={specialty} onChange={(event) => setSpecialty(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.specialty ? true : undefined} aria-describedby={fieldErrors.specialty ? "signup-specialty-error" : undefined} />
++              {fieldErrors.specialty && <p id="signup-specialty-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.specialty}</p>}
++            </div>
++            <div>
++              <label className="field-label" htmlFor="signup-institute">
++                Institute / college / hospital <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
++              </label>
++              <input id="signup-institute" required autoComplete="organization" maxLength={PROFILE_LIMITS.institute.max} value={institute} onChange={(event) => setInstitute(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.institute ? true : undefined} aria-describedby={fieldErrors.institute ? "signup-institute-error" : undefined} />
++              {fieldErrors.institute && <p id="signup-institute-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.institute}</p>}
++            </div>
++          </>
++        )}
+         {needsPassword && (
+           <label className="field-label">
+             {mode === "reset" ? "New password" : "Password"}
+diff --git a/src/components/payments/checkout-button.tsx b/src/components/payments/checkout-button.tsx
+index 1b17bbf..e67d96c 100644
+--- a/src/components/payments/checkout-button.tsx
++++ b/src/components/payments/checkout-button.tsx
+@@ -67,6 +67,12 @@ export function CheckoutButton() {
+     try {
+       const res = await fetch("/api/payments/create-order", { method: "POST" });
+       const order = await res.json().catch(() => ({}));
++      if (res.status === 403 && order.code === "profile_incomplete" && typeof order.redirectTo === "string") {
++        toast.info("Please complete your profile before paying.");
++        router.push(order.redirectTo);
++        setBusy(false);
++        return;
++      }
+       if (!res.ok) {
+         toast.error(order.error ?? "Could not start checkout.");
+         setBusy(false);
+diff --git a/src/components/profile/profile-form.tsx b/src/components/profile/profile-form.tsx
+new file mode 100644
+index 0000000..64f3fdc
+--- /dev/null
++++ b/src/components/profile/profile-form.tsx
+@@ -0,0 +1,271 @@
++"use client";
++
++import { useId, useState, useTransition, type CSSProperties, type FormEvent } from "react";
++import { useRouter } from "next/navigation";
++import { toast } from "sonner";
++import { updateProfile } from "@/app/actions/profile";
++import {
++  COUNTRY_CODE_SUGGESTIONS,
++  DEFAULT_COUNTRY_CODE,
++  PROFILE_LIMITS,
++  validateProfileInput,
++  type ProfileFieldErrors,
++} from "@/lib/profile/validation";
++
++export type ProfileFormInitial = {
++  displayName: string;
++  phoneCountryCode: string;
++  phoneNumber: string;
++  specialty: string;
++  institute: string;
++};
++
++type Props = {
++  initial: ProfileFormInitial;
++  email?: string;
++  /** Sanitised on the server before use. */
++  next?: string;
++  submitLabel?: string;
++};
++
++function Required() {
++  return (
++    <span aria-hidden="true" style={{ color: "var(--danger-text)", marginLeft: "0.2rem" }}>
++      *
++    </span>
++  );
++}
++
++export function ProfileForm({ initial, email, next, submitLabel = "Save changes" }: Props) {
++  const router = useRouter();
++  const uid = useId();
++  const [pending, startTransition] = useTransition();
++  const [values, setValues] = useState<ProfileFormInitial>({
++    ...initial,
++    phoneCountryCode: initial.phoneCountryCode || DEFAULT_COUNTRY_CODE,
++  });
++  const [errors, setErrors] = useState<ProfileFieldErrors>({});
++  const [formError, setFormError] = useState("");
++  const [saved, setSaved] = useState(false);
++
++  const set = (key: keyof ProfileFormInitial) => (value: string) => {
++    setSaved(false);
++    setValues((prev) => ({ ...prev, [key]: value }));
++  };
++
++  function handleSubmit(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault();
++    setFormError("");
++    setSaved(false);
++
++    // Browser check for quick feedback. The server validates again.
++    const check = validateProfileInput(values);
++    if (!check.ok) {
++      setErrors(check.errors);
++      return;
++    }
++    setErrors({});
++
++    const formData = new FormData();
++    formData.set("displayName", values.displayName);
++    formData.set("phoneCountryCode", values.phoneCountryCode);
++    formData.set("phoneNumber", values.phoneNumber);
++    formData.set("specialty", values.specialty);
++    formData.set("institute", values.institute);
++    if (next) formData.set("next", next);
++
++    startTransition(async () => {
++      try {
++        const result = await updateProfile(formData);
++        if (!result.ok) {
++          setErrors(result.fieldErrors ?? {});
++          if (result.error) setFormError(result.error);
++          return;
++        }
++        setSaved(true);
++        toast.success("Profile saved.");
++        if (result.redirectTo) {
++          router.replace(result.redirectTo);
++        }
++        router.refresh();
++      } catch {
++        setFormError("Something went wrong. Please try again.");
++      }
++    });
++  }
++
++  const id = (name: string) => `${uid}-${name}`;
++  const describedBy = (name: keyof ProfileFieldErrors, hint?: boolean) =>
++    [errors[name] ? id(`${name}-error`) : null, hint ? id(`${name}-hint`) : null]
++      .filter(Boolean)
++      .join(" ") || undefined;
++
++  return (
++    <form className="form-stack" onSubmit={handleSubmit} noValidate aria-busy={pending}>
++      <p className="field-hint" style={{ marginTop: 0 }}>
++        Fields marked <span style={{ color: "var(--danger-text)" }}>*</span> are required.
++      </p>
++
++      <div>
++        <label className="field-label" htmlFor={id("displayName")}>
++          Full name <Required />
++        </label>
++        <input
++          id={id("displayName")}
++          name="displayName"
++          className="field-input mt-2"
++          autoComplete="name"
++          maxLength={PROFILE_LIMITS.name.max}
++          value={values.displayName}
++          onChange={(e) => set("displayName")(e.target.value)}
++          aria-required="true"
++          aria-invalid={errors.displayName ? true : undefined}
++          aria-describedby={describedBy("displayName")}
++        />
++        {errors.displayName && (
++          <p id={id("displayName-error")} role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>
++            {errors.displayName}
++          </p>
++        )}
++      </div>
++
++      {email !== undefined && (
++        <div>
++          <label className="field-label" htmlFor={id("email")}>Email address</label>
++          <input
++            id={id("email")}
++            className="field-input mt-2"
++            value={email}
++            readOnly
++            aria-readonly="true"
++            autoComplete="email"
++            style={{ opacity: 0.75 }}
++          />
++          <span className="field-hint">Your email is managed by your sign-in and can’t be changed here.</span>
++        </div>
++      )}
++
++      <fieldset style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
++        <legend className="field-label">
++          Phone number <Required />
++        </legend>
++        <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
++          <div style={{ flex: "0 0 6.5rem" }}>
++            <label className="sr-only" htmlFor={id("code")} style={srOnly}>Country code</label>
++            <input
++              id={id("code")}
++              name="phoneCountryCode"
++              className="field-input"
++              inputMode="tel"
++              autoComplete="tel-country-code"
++              list={id("codes")}
++              placeholder="+91"
++              maxLength={6}
++              value={values.phoneCountryCode}
++              onChange={(e) => set("phoneCountryCode")(e.target.value)}
++              aria-required="true"
++              aria-invalid={errors.phone ? true : undefined}
++              aria-describedby={describedBy("phone", true)}
++            />
++            <datalist id={id("codes")}>
++              {COUNTRY_CODE_SUGGESTIONS.map((c) => (
++                <option key={c.code} value={c.code}>{c.label}</option>
++              ))}
++            </datalist>
++          </div>
++          <div style={{ flex: 1, minWidth: 0 }}>
++            <label className="sr-only" htmlFor={id("number")} style={srOnly}>Phone number without country code</label>
++            <input
++              id={id("number")}
++              name="phoneNumber"
++              className="field-input"
++              type="tel"
++              inputMode="tel"
++              autoComplete="tel-national"
++              placeholder="98765 43210"
++              maxLength={20}
++              value={values.phoneNumber}
++              onChange={(e) => set("phoneNumber")(e.target.value)}
++              aria-required="true"
++              aria-invalid={errors.phone ? true : undefined}
++              aria-describedby={describedBy("phone", true)}
++            />
++          </div>
++        </div>
++        <span id={id("phone-hint")} className="field-hint">
++          Choose or type your country code, then enter the number without it.
++        </span>
++        {errors.phone && (
++          <p id={id("phone-error")} role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>
++            {errors.phone}
++          </p>
++        )}
++      </fieldset>
++
++      <div>
++        <label className="field-label" htmlFor={id("specialty")}>
++          Specialty / professional category <Required />
++        </label>
++        <input
++          id={id("specialty")}
++          name="specialty"
++          className="field-input mt-2"
++          placeholder="e.g. Emergency Medicine resident, MBBS intern"
++          maxLength={PROFILE_LIMITS.specialty.max}
++          value={values.specialty}
++          onChange={(e) => set("specialty")(e.target.value)}
++          aria-required="true"
++          aria-invalid={errors.specialty ? true : undefined}
++          aria-describedby={describedBy("specialty")}
++        />
++        {errors.specialty && (
++          <p id={id("specialty-error")} role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>
++            {errors.specialty}
++          </p>
++        )}
++      </div>
++
++      <div>
++        <label className="field-label" htmlFor={id("institute")}>
++          Institute / college / hospital <Required />
++        </label>
++        <input
++          id={id("institute")}
++          name="institute"
++          className="field-input mt-2"
++          autoComplete="organization"
++          maxLength={PROFILE_LIMITS.institute.max}
++          value={values.institute}
++          onChange={(e) => set("institute")(e.target.value)}
++          aria-required="true"
++          aria-invalid={errors.institute ? true : undefined}
++          aria-describedby={describedBy("institute")}
++        />
++        {errors.institute && (
++          <p id={id("institute-error")} role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>
++            {errors.institute}
++          </p>
++        )}
++      </div>
++
++      {formError && <p role="alert" className="error-box">{formError}</p>}
++      {saved && !next && <p role="status" className="success-box">Your profile has been saved.</p>}
++
++      <button type="submit" className="primary-button w-full" disabled={pending}>
++        {pending ? "Saving…" : submitLabel}
++      </button>
++    </form>
++  );
++}
++
++const srOnly: CSSProperties = {
++  position: "absolute",
++  width: 1,
++  height: 1,
++  padding: 0,
++  margin: -1,
++  overflow: "hidden",
++  clip: "rect(0,0,0,0)",
++  whiteSpace: "nowrap",
++  border: 0,
++};
+diff --git a/src/lib/profile/redirect.ts b/src/lib/profile/redirect.ts
+new file mode 100644
+index 0000000..579ae47
+--- /dev/null
++++ b/src/lib/profile/redirect.ts
+@@ -0,0 +1,23 @@
++// Same-origin relative paths only. Anything else falls back to a fixed default,
++// so a user-controlled "next" value can never send someone to another site.
++export function safeInternalPath(value: unknown, fallback: string): string {
++  if (typeof value !== "string" || value.length === 0 || value.length > 500) return fallback;
++  if (!value.startsWith("/") || value.startsWith("//")) return fallback;
++  // eslint-disable-next-line no-control-regex
++  if (value.includes("\\") || /[\u0000-\u001F\u007F]/.test(value)) return fallback;
++  try {
++    const base = "http://internal.invalid";
++    const url = new URL(value, base);
++    if (url.origin !== base) return fallback;
++    return `${url.pathname}${url.search}${url.hash}`;
++  } catch {
++    return fallback;
++  }
++}
++
++export const CHECKOUT_PATH = "/checkout";
++export const COMPLETE_PROFILE_PATH = "/account/complete-profile";
++
++export function completeProfileUrl(returnTo: string): string {
++  return `${COMPLETE_PROFILE_PATH}?next=${encodeURIComponent(safeInternalPath(returnTo, CHECKOUT_PATH))}`;
++}
+diff --git a/src/lib/profile/server.ts b/src/lib/profile/server.ts
+new file mode 100644
+index 0000000..0e67e08
+--- /dev/null
++++ b/src/lib/profile/server.ts
+@@ -0,0 +1,22 @@
++import { createAdminClient } from "@/lib/supabase/admin";
++import { getMissingProfileFields, PROFILE_SELECT, type MissingField } from "./validation";
++
++/**
++ * Loads the profile for an ALREADY-VERIFIED user id (from the Supabase session)
++ * and reports which required fields are missing or invalid.
++ * Fails closed: on any read error it returns { ok: false } and callers must
++ * not continue to payment.
++ */
++export async function checkProfileCompleteness(
++  userId: string,
++): Promise<{ ok: true; missing: MissingField[] } | { ok: false }> {
++  const admin = createAdminClient();
++  if (!admin) return { ok: false };
++  const { data, error } = await admin
++    .from("profiles")
++    .select(PROFILE_SELECT)
++    .eq("id", userId)
++    .maybeSingle();
++  if (error) return { ok: false };
++  return { ok: true, missing: getMissingProfileFields(data) };
++}
+diff --git a/src/lib/profile/validation.ts b/src/lib/profile/validation.ts
+new file mode 100644
+index 0000000..ce1aaf5
+--- /dev/null
++++ b/src/lib/profile/validation.ts
+@@ -0,0 +1,209 @@
++// Pure validation helpers. Safe to import from both client and server code.
++// The server action and the payment API ALWAYS re-run these; the browser copy
++// exists only for fast feedback.
++
++export const PROFILE_LIMITS = {
++  name: { min: 2, max: 100 },
++  specialty: { min: 2, max: 100 },
++  institute: { min: 2, max: 150 },
++} as const;
++
++export const DEFAULT_COUNTRY_CODE = "+91";
++
++// A short convenience list for the suggestion dropdown. Users may type any
++// valid country calling code.
++export const COUNTRY_CODE_SUGGESTIONS: ReadonlyArray<{ code: string; label: string }> = [
++  { code: "+91", label: "India" },
++  { code: "+1", label: "United States / Canada" },
++  { code: "+44", label: "United Kingdom" },
++  { code: "+61", label: "Australia" },
++  { code: "+64", label: "New Zealand" },
++  { code: "+65", label: "Singapore" },
++  { code: "+60", label: "Malaysia" },
++  { code: "+966", label: "Saudi Arabia" },
++  { code: "+971", label: "United Arab Emirates" },
++  { code: "+974", label: "Qatar" },
++  { code: "+968", label: "Oman" },
++  { code: "+965", label: "Kuwait" },
++  { code: "+973", label: "Bahrain" },
++  { code: "+92", label: "Pakistan" },
++  { code: "+880", label: "Bangladesh" },
++  { code: "+94", label: "Sri Lanka" },
++  { code: "+977", label: "Nepal" },
++  { code: "+49", label: "Germany" },
++  { code: "+33", label: "France" },
++  { code: "+27", label: "South Africa" },
++  { code: "+234", label: "Nigeria" },
++];
++
++export type ProfileFieldKey = "displayName" | "phone" | "specialty" | "institute";
++
++export type ProfileInput = {
++  displayName: string;
++  phoneCountryCode: string;
++  phoneNumber: string;
++  specialty: string;
++  institute: string;
++};
++
++export type ProfileFieldErrors = Partial<Record<ProfileFieldKey, string>>;
++
++export type CleanProfile = {
++  displayName: string;
++  phoneCountryCode: string; // "+91"
++  phoneNumber: string; // national digits only
++  specialty: string;
++  institute: string;
++};
++
++// eslint-disable-next-line no-control-regex
++const CONTROL_CHARS = /[\u0000-\u001F\u007F]/;
++
++/** Trim and collapse internal whitespace. Returns null for non-strings. */
++export function cleanText(value: unknown): string {
++  return typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "";
++}
++
++function validateText(
++  raw: string,
++  label: string,
++  limits: { min: number; max: number },
++): string | null {
++  if (!raw) return `${label} is required.`;
++  if (CONTROL_CHARS.test(raw)) return `${label} contains invalid characters.`;
++  if (raw.length < limits.min) return `${label} must be at least ${limits.min} characters.`;
++  if (raw.length > limits.max) return `${label} must be at most ${limits.max} characters.`;
++  return null;
++}
++
++/** "+91", "91", "0091", " + 91 " -> "+91". Returns null if not a valid calling code. */
++export function normalizeCountryCode(raw: unknown): string | null {
++  if (typeof raw !== "string") return null;
++  let value = raw.replace(/[\s\-().]/g, "");
++  if (value.startsWith("00")) value = value.slice(2);
++  else if (value.startsWith("+")) value = value.slice(1);
++  return /^[1-9][0-9]{0,2}$/.test(value) ? `+${value}` : null;
++}
++
++/**
++ * Digits only. Removes spaces, dashes, dots and brackets, and a single leading
++ * trunk "0" (e.g. 09876543210, 07911 123456) except for Italy (+39), where the
++ * leading zero is part of the number.
++ */
++export function normalizeNationalNumber(raw: unknown, countryCode: string | null): string | null {
++  if (typeof raw !== "string") return null;
++  const stripped = raw.replace(/[\s\-().]/g, "");
++  if (!/^[0-9]+$/.test(stripped)) return null;
++  if (stripped.startsWith("0") && countryCode !== "+39") return stripped.slice(1);
++  return stripped;
++}
++
++export function validatePhone(
++  rawCode: unknown,
++  rawNumber: unknown,
++): { ok: true; code: string; number: string } | { ok: false; error: string } {
++  const codeText = typeof rawCode === "string" ? rawCode.trim() : "";
++  const numberText = typeof rawNumber === "string" ? rawNumber.trim() : "";
++  if (!codeText && !numberText) return { ok: false, error: "Phone number is required." };
++
++  const code = normalizeCountryCode(codeText);
++  if (!code) return { ok: false, error: "Enter a valid country code, for example +91." };
++
++  if (numberText.startsWith("+")) {
++    return { ok: false, error: "Enter the country code in the first box and the number without it." };
++  }
++  const number = normalizeNationalNumber(numberText, code);
++  if (!number) return { ok: false, error: "Phone number may contain digits only." };
++
++  if (code === "+91") {
++    if (!/^[6-9][0-9]{9}$/.test(number)) {
++      return { ok: false, error: "Enter a valid 10-digit Indian mobile number." };
++    }
++  } else if (number.length < 4 || number.length > 14) {
++    return { ok: false, error: "Enter a valid phone number." };
++  }
++  // E.164 allows at most 15 digits including the country code.
++  if (code.length - 1 + number.length > 15 || code.length - 1 + number.length < 8) {
++    return { ok: false, error: "Enter a valid phone number." };
++  }
++  return { ok: true, code, number };
++}
++
++export function validateProfileInput(
++  input: ProfileInput,
++): { ok: true; value: CleanProfile } | { ok: false; errors: ProfileFieldErrors } {
++  const errors: ProfileFieldErrors = {};
++  const displayName = cleanText(input.displayName);
++  const specialty = cleanText(input.specialty);
++  const institute = cleanText(input.institute);
++
++  const nameError = validateText(displayName, "Full name", PROFILE_LIMITS.name);
++  if (nameError) errors.displayName = nameError;
++  const specialtyError = validateText(specialty, "Specialty", PROFILE_LIMITS.specialty);
++  if (specialtyError) errors.specialty = specialtyError;
++  const instituteError = validateText(institute, "Institute", PROFILE_LIMITS.institute);
++  if (instituteError) errors.institute = instituteError;
++
++  const phone = validatePhone(input.phoneCountryCode, input.phoneNumber);
++  if (!phone.ok) errors.phone = phone.error;
++
++  if (Object.keys(errors).length > 0 || !phone.ok) return { ok: false, errors };
++  return {
++    ok: true,
++    value: {
++      displayName,
++      phoneCountryCode: phone.code,
++      phoneNumber: phone.number,
++      specialty,
++      institute,
++    },
++  };
++}
++
++export const FIELD_LABELS: Record<ProfileFieldKey, string> = {
++  displayName: "Full name",
++  phone: "Phone number",
++  specialty: "Specialty / professional category",
++  institute: "Institute / college / hospital",
++};
++
++export type StoredProfile = {
++  display_name?: string | null;
++  phone_country_code?: string | null;
++  phone_number?: string | null;
++  specialty?: string | null;
++  institute?: string | null;
++} | null;
++
++export type MissingField = { field: ProfileFieldKey; label: string; reason: "missing" | "invalid" };
++
++/**
++ * Re-validates STORED values with the same rules as new input, so a value that
++ * is present but malformed counts as invalid rather than complete.
++ */
++export function getMissingProfileFields(profile: StoredProfile): MissingField[] {
++  const missing: MissingField[] = [];
++  const p = profile ?? {};
++  const push = (field: ProfileFieldKey, present: boolean, error: string | null) => {
++    if (!present) missing.push({ field, label: FIELD_LABELS[field], reason: "missing" });
++    else if (error) missing.push({ field, label: FIELD_LABELS[field], reason: "invalid" });
++  };
++
++  const name = cleanText(p.display_name);
++  push("displayName", name.length > 0, name ? validateText(name, "Full name", PROFILE_LIMITS.name) : null);
++
++  const hasPhone = Boolean(p.phone_country_code?.trim() || p.phone_number?.trim());
++  const phone = hasPhone ? validatePhone(p.phone_country_code, p.phone_number) : null;
++  push("phone", hasPhone, phone && !phone.ok ? phone.error : null);
++
++  const specialty = cleanText(p.specialty);
++  push("specialty", specialty.length > 0, specialty ? validateText(specialty, "Specialty", PROFILE_LIMITS.specialty) : null);
++
++  const institute = cleanText(p.institute);
++  push("institute", institute.length > 0, institute ? validateText(institute, "Institute", PROFILE_LIMITS.institute) : null);
++
++  return missing;
++}
++
++export const PROFILE_SELECT =
++  "display_name, phone_country_code, phone_number, specialty, institute";
+diff --git a/supabase/migrations/00018_profile_contact_fields.sql b/supabase/migrations/00018_profile_contact_fields.sql
+new file mode 100644
+index 0000000..812db24
+--- /dev/null
++++ b/supabase/migrations/00018_profile_contact_fields.sql
+@@ -0,0 +1,96 @@
++-- 00018: Profile contact and professional fields.
++--
++-- Adds phone (country code + national number), specialty and institute to the
++-- existing public.profiles table. Columns are nullable because existing users
++-- have no values; completeness is enforced by the application before checkout,
++-- never by revoking access.
++--
++-- This migration does NOT modify earlier migrations and does NOT touch roles,
++-- entitlements, orders or payment tables.
++
++alter table public.profiles
++  add column if not exists phone_country_code text,
++  add column if not exists phone_number text,
++  add column if not exists specialty text,
++  add column if not exists institute text;
++
++-- Format and length rules apply to every write, including direct PostgREST
++-- calls that bypass the application's server action.
++alter table public.profiles
++  add constraint profiles_phone_country_code_format
++    check (phone_country_code is null or phone_country_code ~ '^\+[1-9][0-9]{0,2}$'),
++  add constraint profiles_phone_number_format
++    check (phone_number is null or phone_number ~ '^[0-9]{4,14}$'),
++  add constraint profiles_phone_pair_consistent
++    check (
++      (phone_country_code is null and phone_number is null)
++      or (
++        phone_country_code is not null
++        and phone_number is not null
++        and (length(phone_country_code) - 1 + length(phone_number)) between 8 and 15
++      )
++    ),
++  add constraint profiles_specialty_length
++    check (specialty is null or (char_length(btrim(specialty)) between 2 and 100)),
++  add constraint profiles_institute_length
++    check (institute is null or (char_length(btrim(institute)) between 2 and 150));
++
++-- NOT VALID: enforced for new writes without scanning or rejecting old rows.
++alter table public.profiles
++  add constraint profiles_display_name_length
++    check (display_name is null or char_length(display_name) <= 120) not valid;
++
++-- Column-level update grant. Previously authenticated users held a table-level
++-- UPDATE grant. Restrict it to the self-service columns so protected columns
++-- (id, created_at, and anything added later) cannot be changed by a user.
++-- Row-level policies (profiles_update_self) are unchanged.
++revoke update on public.profiles from authenticated;
++grant update (display_name, avatar_url, phone_country_code, phone_number, specialty, institute)
++  on public.profiles to authenticated;
++
++-- Registration trigger: copy the new fields from signup metadata, but only
++-- when they are valid. Signup metadata is client-supplied, so anything invalid
++-- is silently dropped (the user is asked to complete their profile later).
++create or replace function public.handle_new_auth_user()
++returns trigger
++language plpgsql
++security definer
++set search_path = ''
++as $$
++declare
++  student_role_id smallint;
++  meta_code text := btrim(new.raw_user_meta_data ->> 'phone_country_code');
++  meta_number text := btrim(new.raw_user_meta_data ->> 'phone_number');
++  meta_specialty text := btrim(new.raw_user_meta_data ->> 'specialty');
++  meta_institute text := btrim(new.raw_user_meta_data ->> 'institute');
++  phone_ok boolean;
++begin
++  phone_ok := meta_code ~ '^\+[1-9][0-9]{0,2}$'
++    and meta_number ~ '^[0-9]{4,14}$'
++    and (length(meta_code) - 1 + length(meta_number)) between 8 and 15;
++
++  insert into public.profiles (
++    id, display_name, avatar_url,
++    phone_country_code, phone_number, specialty, institute
++  )
++  values (
++    new.id,
++    coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name'),
++    new.raw_user_meta_data ->> 'avatar_url',
++    case when phone_ok then meta_code end,
++    case when phone_ok then meta_number end,
++    case when char_length(meta_specialty) between 2 and 100 then meta_specialty end,
++    case when char_length(meta_institute) between 2 and 150 then meta_institute end
++  )
++  on conflict (id) do nothing;
++
++  select id into student_role_id from public.roles where code = 'student';
++  insert into public.user_roles (user_id, role_id)
++  values (new.id, student_role_id)
++  on conflict do nothing;
++
++  return new;
++end;
++$$;
++
++revoke all on function public.handle_new_auth_user() from public, anon, authenticated;
+-- 
+2.43.0
+

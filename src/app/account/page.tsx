@@ -3,6 +3,8 @@ import { BookOpen, CheckCircle2, Lock, UserRound } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { BackButton } from "@/components/back-button";
+import { ProfileForm } from "@/components/profile/profile-form";
+import { getMissingProfileFields } from "@/lib/profile/validation";
 
 export const instant = false;
 
@@ -17,7 +19,7 @@ export default async function AccountPage() {
     { data: product },
     { data: orders },
   ] = await Promise.all([
-    supabase.from("profiles").select("display_name, avatar_url").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("display_name, avatar_url, phone_country_code, phone_number, specialty, institute").eq("id", userId).maybeSingle(),
     supabase.rpc("is_admin"),
     supabase.rpc("has_role", { required_role: "content_editor" }),
     supabase.rpc("has_role", { required_role: "owner_admin" }),
@@ -46,6 +48,8 @@ export default async function AccountPage() {
       }).format(Number(product.amount_minor) / 100)
     : null;
 
+  const profileMissing = getMissingProfileFields(profile);
+
   const history = (orders ?? []).filter((o) => o.status !== "created" && o.status !== "cancelled");
 
   return (
@@ -63,6 +67,28 @@ export default async function AccountPage() {
           <p className="text-lg font-semibold">{profile?.display_name || "Welcome"}</p>
           <p className="muted-copy mt-1 text-sm">{email}</p>
           <p className="role-pill mt-5">{role}</p>
+        </div>
+
+        <div className="surface-card mt-6" id="profile">
+          <h2 className="section-title" style={{ fontSize: "1.1rem" }}>Your profile</h2>
+          {profileMissing.length > 0 && (
+            <p className="muted-copy mt-2 text-sm" role="status">
+              Some details are missing. You can keep learning as usual, and we’ll ask you to
+              complete them before you purchase lifetime access.
+            </p>
+          )}
+          <div className="mt-5">
+            <ProfileForm
+              email={email}
+              initial={{
+                displayName: profile?.display_name ?? "",
+                phoneCountryCode: profile?.phone_country_code ?? "",
+                phoneNumber: profile?.phone_number ?? "",
+                specialty: profile?.specialty ?? "",
+                institute: profile?.institute ?? "",
+              }}
+            />
+          </div>
         </div>
 
         <div className="surface-card mt-6">

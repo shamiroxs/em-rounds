@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import {
+  COUNTRY_CODE_SUGGESTIONS,
+  DEFAULT_COUNTRY_CODE,
+  PROFILE_LIMITS,
+  validateProfileInput,
+  type ProfileFieldErrors,
+} from "@/lib/profile/validation";
 
 type AuthMode = "login" | "signup" | "forgot" | "reset";
 
@@ -19,6 +26,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phoneCountryCode, setPhoneCountryCode] = useState(DEFAULT_COUNTRY_CODE);
+  const [phoneNumber, setPhoneNumber] = useState("");
+  const [specialty, setSpecialty] = useState("");
+  const [institute, setInstitute] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -28,6 +40,25 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     setBusy(true);
     setError("");
     setMessage("");
+    setFieldErrors({});
+
+    // Signup collects the profile fields up front. The same rules are enforced
+    // again by the database trigger and before checkout.
+    let signupProfile: ReturnType<typeof validateProfileInput> | null = null;
+    if (mode === "signup") {
+      signupProfile = validateProfileInput({
+        displayName,
+        phoneCountryCode,
+        phoneNumber,
+        specialty,
+        institute,
+      });
+      if (!signupProfile.ok) {
+        setFieldErrors(signupProfile.errors);
+        setBusy(false);
+        return;
+      }
+    }
 
     try {
       const supabase = createClient();
@@ -38,7 +69,15 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           email,
           password,
           options: {
-            data: { full_name: displayName.trim() },
+            data: signupProfile?.ok
+              ? {
+                  full_name: signupProfile.value.displayName,
+                  phone_country_code: signupProfile.value.phoneCountryCode,
+                  phone_number: signupProfile.value.phoneNumber,
+                  specialty: signupProfile.value.specialty,
+                  institute: signupProfile.value.institute,
+                }
+              : { full_name: displayName.trim() },
             emailRedirectTo: `${callbackUrl}?next=/learn`,
           },
         });
@@ -119,16 +158,57 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
 
       <form className="form-stack mt-7" onSubmit={handleSubmit}>
         {mode === "signup" && (
-          <label className="field-label">
-            Full name
-            <input required autoComplete="name" value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="field-input mt-2" />
-          </label>
+          <div>
+            <label className="field-label" htmlFor="signup-name">
+              Full name <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
+            </label>
+            <input id="signup-name" required autoComplete="name" maxLength={PROFILE_LIMITS.name.max} value={displayName} onChange={(event) => setDisplayName(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.displayName ? true : undefined} aria-describedby={fieldErrors.displayName ? "signup-name-error" : undefined} />
+            {fieldErrors.displayName && <p id="signup-name-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.displayName}</p>}
+          </div>
         )}
         {needsEmail && (
           <label className="field-label">
             Email address
             <input required type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="field-input mt-2" />
           </label>
+        )}
+        {mode === "signup" && (
+          <>
+            <fieldset style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
+              <legend className="field-label">
+                Phone number <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
+              </legend>
+              <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.5rem" }}>
+                <div style={{ flex: "0 0 6.5rem" }}>
+                  <label htmlFor="signup-code" className="sr-only">Country code</label>
+                  <input id="signup-code" required inputMode="tel" autoComplete="tel-country-code" list="signup-codes" placeholder="+91" maxLength={6} value={phoneCountryCode} onChange={(event) => setPhoneCountryCode(event.target.value)} className="field-input" aria-invalid={fieldErrors.phone ? true : undefined} aria-describedby="signup-phone-hint" />
+                  <datalist id="signup-codes">
+                    {COUNTRY_CODE_SUGGESTIONS.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
+                  </datalist>
+                </div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <label htmlFor="signup-phone" className="sr-only">Phone number without country code</label>
+                  <input id="signup-phone" required type="tel" inputMode="tel" autoComplete="tel-national" placeholder="98765 43210" maxLength={20} value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} className="field-input" aria-invalid={fieldErrors.phone ? true : undefined} aria-describedby="signup-phone-hint" />
+                </div>
+              </div>
+              <span id="signup-phone-hint" className="field-hint">Choose or type your country code, then enter the number without it.</span>
+              {fieldErrors.phone && <p role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.phone}</p>}
+            </fieldset>
+            <div>
+              <label className="field-label" htmlFor="signup-specialty">
+                Specialty / professional category <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
+              </label>
+              <input id="signup-specialty" required maxLength={PROFILE_LIMITS.specialty.max} placeholder="e.g. Emergency Medicine resident, MBBS intern" value={specialty} onChange={(event) => setSpecialty(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.specialty ? true : undefined} aria-describedby={fieldErrors.specialty ? "signup-specialty-error" : undefined} />
+              {fieldErrors.specialty && <p id="signup-specialty-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.specialty}</p>}
+            </div>
+            <div>
+              <label className="field-label" htmlFor="signup-institute">
+                Institute / college / hospital <span aria-hidden="true" style={{ color: "var(--danger-text)" }}>*</span>
+              </label>
+              <input id="signup-institute" required autoComplete="organization" maxLength={PROFILE_LIMITS.institute.max} value={institute} onChange={(event) => setInstitute(event.target.value)} className="field-input mt-2" aria-invalid={fieldErrors.institute ? true : undefined} aria-describedby={fieldErrors.institute ? "signup-institute-error" : undefined} />
+              {fieldErrors.institute && <p id="signup-institute-error" role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>{fieldErrors.institute}</p>}
+            </div>
+          </>
         )}
         {needsPassword && (
           <label className="field-label">
