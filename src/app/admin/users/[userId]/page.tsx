@@ -7,6 +7,7 @@ import { loadUserDetail } from "@/lib/admin/users-data";
 import { Breadcrumbs } from "@/components/admin/breadcrumbs";
 import { EmptyState, PageHeader, StatusBadge } from "@/components/admin/ui";
 import { RoleControls } from "@/components/admin/users/role-controls";
+import { getDesignationLabel } from "@/lib/profile/validation";
 
 export const instant = false;
 
@@ -75,6 +76,10 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
             <dt className="muted-copy">Specialty</dt>
             <dd style={{ margin: 0 }}>
               {user.specialty ?? "—"}
+            </dd>
+            <dt className="muted-copy">Designation</dt>
+            <dd style={{ margin: 0 }}>
+              {getDesignationLabel(user.designation) ?? "—"}
             </dd>
 
             <dt className="muted-copy">Institute</dt>

@@ -35,6 +35,7 @@ export async function updateProfile(formData: FormData): Promise<UpdateProfileRe
     phoneCountryCode: field(formData, "phoneCountryCode"),
     phoneNumber: field(formData, "phoneNumber"),
     specialty: field(formData, "specialty"),
+    designation: field(formData, "designation"),
     institute: field(formData, "institute"),
   });
   if (!parsed.ok) return { ok: false, fieldErrors: parsed.errors };
@@ -45,6 +46,7 @@ export async function updateProfile(formData: FormData): Promise<UpdateProfileRe
     phone_country_code: v.phoneCountryCode,
     phone_number: v.phoneNumber,
     specialty: v.specialty,
+    designation: v.designation,
     institute: v.institute,
   };
 

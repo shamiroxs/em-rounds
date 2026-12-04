@@ -7,6 +7,7 @@ import { updateProfile } from "@/app/actions/profile";
 import {
   COUNTRY_CODE_SUGGESTIONS,
   DEFAULT_COUNTRY_CODE,
+  DESIGNATIONS,
   PROFILE_LIMITS,
   validateProfileInput,
   type ProfileFieldErrors,
@@ -17,6 +18,7 @@ export type ProfileFormInitial = {
   phoneCountryCode: string;
   phoneNumber: string;
   specialty: string;
+  designation: string;
   institute: string;
 };
 
@@ -61,6 +63,7 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
     values.phoneCountryCode !== baseline.phoneCountryCode ||
     values.phoneNumber !== baseline.phoneNumber ||
     values.specialty !== baseline.specialty ||
+    values.designation !== baseline.designation ||
     values.institute !== baseline.institute;
 
   useEffect(() => {
@@ -108,6 +111,7 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
     formData.set("phoneCountryCode", values.phoneCountryCode);
     formData.set("phoneNumber", values.phoneNumber);
     formData.set("specialty", values.specialty);
+    formData.set("designation", values.designation);
     formData.set("institute", values.institute);
     if (next) formData.set("next", next);
 
@@ -191,6 +195,12 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
             <dt className="field-hint" style={{ margin: 0 }}>Specialty</dt>
             <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>
               {values.specialty || "Not provided"}
+            </dd>
+          </div>
+          <div>
+            <dt className="field-hint" style={{ margin: 0 }}>Designation</dt>
+            <dd style={{ margin: "0.15rem 0 0", fontWeight: 500 }}>
+              {DESIGNATIONS.find((d) => d.value === values.designation)?.label || "Not provided"}
             </dd>
           </div>
           <div>
@@ -342,6 +352,33 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
         {errors.specialty && (
           <p id={id("specialty-error")} role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>
             {errors.specialty}
+          </p>
+        )}
+      </div>
+
+      <div>
+        <label className="field-label" htmlFor={id("designation")}>
+          Designation <Required />
+        </label>
+        <select
+          id={id("designation")}
+          name="designation"
+          disabled={pending}
+          className="field-input mt-2"
+          value={values.designation}
+          onChange={(e) => set("designation")(e.target.value)}
+          aria-required="true"
+          aria-invalid={errors.designation ? true : undefined}
+          aria-describedby={describedBy("designation")}
+        >
+          <option value="">Select your designation</option>
+          {DESIGNATIONS.map((d) => (
+            <option key={d.value} value={d.value}>{d.label}</option>
+          ))}
+        </select>
+        {errors.designation && (
+          <p id={id("designation-error")} role="alert" className="field-hint" style={{ color: "var(--danger-text)" }}>
+            {errors.designation}
           </p>
         )}
       </div>

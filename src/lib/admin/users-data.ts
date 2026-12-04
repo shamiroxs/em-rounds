@@ -16,6 +16,7 @@ export type UserSummary = {
   phoneCountryCode: string | null;
   phoneNumber: string | null;
   specialty: string | null;
+  designation: string | null;
   institute: string | null;
   createdAt: string;
   lastSignInAt: string | null;
@@ -54,6 +55,7 @@ type ProfileRow = {
   phone_country_code: string | null;
   phone_number: string | null;
   specialty: string | null;
+  designation: string | null;
   institute: string | null;
 };
 
@@ -74,6 +76,7 @@ function mapProfile(profile?: ProfileRow | null) {
     phoneCountryCode: profile?.phone_country_code ?? null,
     phoneNumber: profile?.phone_number ?? null,
     specialty: profile?.specialty ?? null,
+    designation: profile?.designation ?? null,
     institute: profile?.institute ?? null,
   };
 }
@@ -92,7 +95,7 @@ export async function loadUserDirectory(
     staff.supabase
       .from("profiles")
       .select(
-        "id, display_name, phone_country_code, phone_number, specialty, institute",
+        "id, display_name, phone_country_code, phone_number, specialty, designation, institute",
       )
       .limit(5000),
 
@@ -214,7 +217,7 @@ export async function loadUserDetail(
     staff.supabase
       .from("profiles")
       .select(
-        "id, display_name, phone_country_code, phone_number, specialty, institute",
+        "id, display_name, phone_country_code, phone_number, specialty, designation, institute",
       )
       .eq("id", userId)
       .maybeSingle(),

@@ -3,6 +3,7 @@ import { requireCapability } from "@/lib/admin/access";
 import { formatDateTime } from "@/lib/admin/format";
 import { loadUserDirectory, DIRECTORY_CAP, type UserSummary } from "@/lib/admin/users-data";
 import { EmptyState, PageHeader } from "@/components/admin/ui";
+import { getDesignationLabel } from "@/lib/profile/validation";
 
 export const instant = false;
 
@@ -96,6 +97,7 @@ export default async function UsersPage({
                   <th scope="col">Roles</th>
                   <th scope="col">Access</th>
                   <th scope="col">Specialty</th>
+                  <th scope="col">Designation</th>
                   <th scope="col">Institute</th>
                   <th scope="col">Joined</th>
                   <th scope="col">Last sign-in</th>
@@ -119,6 +121,7 @@ export default async function UsersPage({
                     </td>
                     <td>{accessLabel(u)}</td>
                     <td>{u.specialty ?? <span className="muted-copy">—</span>}</td>
+                    <td>{getDesignationLabel(u.designation) ?? <span className="muted-copy">—</span>}</td>
                     <td>{u.institute ?? <span className="muted-copy">—</span>}</td>
                     <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(u.createdAt)}</td>
                     <td style={{ whiteSpace: "nowrap" }}>{formatDateTime(u.lastSignInAt)}</td>

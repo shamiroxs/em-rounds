@@ -36,13 +36,32 @@ export const COUNTRY_CODE_SUGGESTIONS: ReadonlyArray<{ code: string; label: stri
   { code: "+234", label: "Nigeria" },
 ];
 
-export type ProfileFieldKey = "displayName" | "phone" | "specialty" | "institute";
+export const DESIGNATIONS = [
+  { value: "mbbs_student", label: "MBBS Student" },
+  { value: "intern_house_surgeon", label: "Intern/House surgeon" },
+  { value: "junior_resident", label: "Junior Resident" },
+  { value: "senior_resident", label: "Senior Resident" },
+  { value: "consultant", label: "Consultant" },
+] as const;
+
+export type Designation = (typeof DESIGNATIONS)[number]["value"];
+
+export function isDesignation(value: unknown): value is Designation {
+  return typeof value === "string" && DESIGNATIONS.some((d) => d.value === value);
+}
+
+export function getDesignationLabel(value: string | null | undefined): string | null {
+  return DESIGNATIONS.find((d) => d.value === value)?.label ?? null;
+}
+
+export type ProfileFieldKey = "displayName" | "phone" | "specialty" | "designation" | "institute";
 
 export type ProfileInput = {
   displayName: string;
   phoneCountryCode: string;
   phoneNumber: string;
   specialty: string;
+  designation: string;
   institute: string;
 };
 
@@ -53,6 +72,7 @@ export type CleanProfile = {
   phoneCountryCode: string; // "+91"
   phoneNumber: string; // national digits only
   specialty: string;
+  designation: Designation;
   institute: string;
 };
 
@@ -141,13 +161,20 @@ export function validateProfileInput(
   if (nameError) errors.displayName = nameError;
   const specialtyError = validateText(specialty, "Specialty", PROFILE_LIMITS.specialty);
   if (specialtyError) errors.specialty = specialtyError;
+    const designation = typeof input.designation === "string" ? input.designation.trim() : "";
+  if (!designation) errors.designation = "Designation is required.";
+  else if (!isDesignation(designation)) errors.designation = "Choose a designation from the list.";
+
   const instituteError = validateText(institute, "Institute", PROFILE_LIMITS.institute);
   if (instituteError) errors.institute = instituteError;
 
   const phone = validatePhone(input.phoneCountryCode, input.phoneNumber);
   if (!phone.ok) errors.phone = phone.error;
 
-  if (Object.keys(errors).length > 0 || !phone.ok) return { ok: false, errors };
+    if (Object.keys(errors).length > 0 || !phone.ok || !isDesignation(designation)) {
+    return { ok: false, errors };
+  }
+
   return {
     ok: true,
     value: {
@@ -155,6 +182,7 @@ export function validateProfileInput(
       phoneCountryCode: phone.code,
       phoneNumber: phone.number,
       specialty,
+      designation,
       institute,
     },
   };
@@ -164,6 +192,7 @@ export const FIELD_LABELS: Record<ProfileFieldKey, string> = {
   displayName: "Full name",
   phone: "Phone number",
   specialty: "Specialty / professional category",
+  designation: "Designation",
   institute: "Institute / college / hospital",
 };
 
@@ -172,6 +201,7 @@ export type StoredProfile = {
   phone_country_code?: string | null;
   phone_number?: string | null;
   specialty?: string | null;
+  designation?: string | null;
   institute?: string | null;
 } | null;
 
@@ -199,6 +229,9 @@ export function getMissingProfileFields(profile: StoredProfile): MissingField[] 
   const specialty = cleanText(p.specialty);
   push("specialty", specialty.length > 0, specialty ? validateText(specialty, "Specialty", PROFILE_LIMITS.specialty) : null);
 
+  const designation = typeof p.designation === "string" ? p.designation.trim() : "";
+  push("designation", designation.length > 0, designation && !isDesignation(designation) ? "Invalid designation." : null);
+
   const institute = cleanText(p.institute);
   push("institute", institute.length > 0, institute ? validateText(institute, "Institute", PROFILE_LIMITS.institute) : null);
 
@@ -206,4 +239,4 @@ export function getMissingProfileFields(profile: StoredProfile): MissingField[] 
 }
 
 export const PROFILE_SELECT =
-  "display_name, phone_country_code, phone_number, specialty, institute";
+  "display_name, phone_country_code, phone_number, specialty, designation, institute";

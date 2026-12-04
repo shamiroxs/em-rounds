@@ -19,7 +19,7 @@ export default async function AccountPage() {
     { data: product },
     { data: orders },
   ] = await Promise.all([
-    supabase.from("profiles").select("display_name, avatar_url, phone_country_code, phone_number, specialty, institute").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("display_name, avatar_url, phone_country_code, phone_number, specialty, designation, institute").eq("id", userId).maybeSingle(),
     supabase.rpc("is_admin"),
     supabase.rpc("has_role", { required_role: "content_editor" }),
     supabase.rpc("has_role", { required_role: "owner_admin" }),
@@ -80,6 +80,7 @@ export default async function AccountPage() {
                 phoneCountryCode: profile?.phone_country_code ?? "",
                 phoneNumber: profile?.phone_number ?? "",
                 specialty: profile?.specialty ?? "",
+                designation: profile?.designation ?? "",
                 institute: profile?.institute ?? "",
               }}
             />

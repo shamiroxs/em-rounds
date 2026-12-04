@@ -65,6 +65,7 @@ export default async function CompleteProfilePage({
               phoneCountryCode: profile?.phone_country_code ?? "",
               phoneNumber: profile?.phone_number ?? "",
               specialty: profile?.specialty ?? "",
+              designation: profile?.designation ?? "",
               institute: profile?.institute ?? "",
             }}
           />
