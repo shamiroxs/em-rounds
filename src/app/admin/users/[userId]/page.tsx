@@ -64,7 +64,7 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
             }}
           >
             <dt className="muted-copy">Email</dt>
-            <dd style={{ margin: 0 }}>{user.email ?? "—"} {user.email}</dd>
+            <dd style={{ margin: 0 }}>{user.email ?? "—"}</dd>
             <dt className="muted-copy">Phone</dt>
             <dd style={{ margin: 0 }}>
               {user.phoneCountryCode && user.phoneNumber
