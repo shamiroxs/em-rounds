@@ -108,23 +108,13 @@ export default async function AccountPage() {
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            href="/learn"
-            className="primary-button inline-flex items-center justify-center"
-            aria-label="Learn"
-            title="Learn"
-          >
-            <BookOpen size={20} aria-hidden />
-            <span className="sr-only">Learn</span>
+          <Link href="/learn" className="primary-button inline-flex items-center gap-2">
+            <BookOpen size={18} aria-hidden />
+            <span>Learn</span>
           </Link>
-          <Link
-            href="/my-learning"
-            className="secondary-button inline-flex items-center justify-center"
-            aria-label="My Learning"
-            title="My Learning"
-          >
-            <UserRound size={20} aria-hidden />
-            <span className="sr-only">My Learning</span>
+          <Link href="/my-learning" className="secondary-button inline-flex items-center gap-2">
+            <UserRound size={18} aria-hidden />
+            <span>My Learning</span>
           </Link>
         </div>
         {(isAdmin || isEditor) && <Link href="/admin" className="admin-link mt-6">Open administration</Link>}
