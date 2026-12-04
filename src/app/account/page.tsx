@@ -70,12 +70,7 @@ export default async function AccountPage() {
         </div>
 
         <div className="surface-card mt-6" id="profile">
-          {profileMissing.length > 0 && (
-            <p className="muted-copy mt-2 text-sm" role="status">
-              Some details are missing.
-            </p>
-          )}
-          <div className="mt-3">
+          <div className="mt-2">
             <ProfileForm
               title="Your profile"
               email={email}

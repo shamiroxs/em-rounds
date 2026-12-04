@@ -213,6 +213,11 @@ export function ProfileForm({title, initial, startLocked, email, next, submitLab
           {title}
         </h2>
       )}
+      {!startLocked && (
+            <p className="muted-copy mt-2 text-sm" role="status">
+              Some details are missing.
+            </p>
+          )}
       <p className="field-hint" style={{ marginTop: 0 }}>
         Fields marked <span style={{ color: "var(--danger-text)" }}>*</span> are required.
       </p>
