@@ -75,7 +75,7 @@ export default async function AccountPage() {
               Some details are missing.
             </p>
           )}
-          <div className="mt-5">
+          <div className="mt-3">
             <ProfileForm
               title="Your profile"
               email={email}
