@@ -63,6 +63,8 @@ export default async function UserDetailPage({ params }: { params: Promise<{ use
               fontSize: "0.92rem",
             }}
           >
+            <dt className="muted-copy">Email</dt>
+            <dd style={{ margin: 0 }}>{user.email ?? "—"} {user.email}</dd>
             <dt className="muted-copy">Phone</dt>
             <dd style={{ margin: 0 }}>
               {user.phoneCountryCode && user.phoneNumber
