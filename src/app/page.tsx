@@ -11,11 +11,11 @@ export default function Home() {
         </span>
         </div>
 
-          <div>
-          <a href="/about" aria-label="About">
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <a href="/about" aria-label="About" className="inline-flex items-center">
             <Info size={20} aria-hidden />
           </a>
-          <ThemeToggle />
         </div>
       </header>
 
