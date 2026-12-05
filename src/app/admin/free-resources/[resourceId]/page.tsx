@@ -12,6 +12,7 @@ import { DeleteResourceButton, ResourceStatusControls } from "@/components/admin
 import { SecureFileViewer } from "@/components/free/secure-file-viewer";
 import { ImageGallery } from "@/components/free/image-gallery";
 import { ImageManager } from "@/components/admin/free-resources/image-manager";
+import { ThumbnailEditor } from "@/components/admin/thumbnail-editor";
 
 export const instant = false;
 
@@ -26,7 +27,7 @@ export default async function FreeResourceAdminPage({
 
   const { data: resource, error } = await staff.supabase
     .from("free_resources")
-    .select("id, course_id, subject_id, title, description, resource_type, mime_type, file_size_bytes, external_url, status, created_at, updated_at, courses(title, slug, status, access_mode), subjects(title)")
+    .select("id, course_id, subject_id, title, description, resource_type, mime_type, file_size_bytes, external_url, thumbnail_path, status, created_at, updated_at, courses(title, slug, status, access_mode), subjects(title)")
     .eq("id", resourceId)
     .maybeSingle();
   if (error) return <div className="error-box" role="alert">This resource could not be loaded. Refresh the page to try again.</div>;
@@ -118,6 +119,11 @@ export default async function FreeResourceAdminPage({
           </section>
         )}
 
+        <section className="surface-card" aria-labelledby="thumb-heading">
+          <h2 id="thumb-heading" className="section-title admin-section-title">Thumbnail</h2>
+          <ThumbnailEditor kind="resource" entityId={resource.id} currentPath={resource.thumbnail_path ?? null} canEdit={canEdit} />
+        </section>
+        
         <section className="surface-card" aria-labelledby="preview-heading">
           <h2 id="preview-heading" className="section-title admin-section-title">Preview</h2>
           <p className="muted-copy" style={{ marginBottom: "1rem", fontSize: "0.92rem" }}>

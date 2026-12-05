@@ -3,6 +3,7 @@ import { ExternalLink, FileText, Image as ImageIcon } from "lucide-react";
 import type { FreeResource } from "@/lib/free-content";
 import { TYPE_LABEL, formatBytes } from "@/lib/free-resources";
 import { DownloadButton } from "@/components/free/download-button";
+import { Thumb } from "@/components/thumb";
 
 function Icon({ type }: { type: FreeResource["resource_type"] }) {
   if (type === "pdf") return <FileText size={20} aria-hidden style={{ flexShrink: 0 }} />;
@@ -25,7 +26,11 @@ export function FreeResourceRows({
       {resources.map((r) => (
         <div key={r.id} className="lecture-row">
           <Row href={`/learn/resources/${r.id}`} className="free-row-link">
-            <Icon type={r.resource_type} />
+            {r.thumbnail_path ? (
+              <Thumb path={r.thumbnail_path} className="row-thumb" />
+            ) : (
+              <Icon type={r.resource_type} />
+            )}
             <span style={{ minWidth: 0, flex: 1 }}>
               <span className="lecture-title">{r.title}</span>
               {r.description && (

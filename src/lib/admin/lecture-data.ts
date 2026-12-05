@@ -12,6 +12,7 @@ export type LectureRow = {
   transcript: string | null;
   status: ContentStatus;
   sort_order: number;
+  thumbnail_path: string | null;
   created_at: string;
   updated_at: string;
 };

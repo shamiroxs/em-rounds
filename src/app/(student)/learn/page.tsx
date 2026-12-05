@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { Thumb } from "@/components/thumb";
+import { thumbnailUrl } from "@/lib/thumbnails";
 
 export default async function LearnPage() {
   const { supabase } = await requireUser();
   const { data: courses, error } = await supabase
     .from("courses")
-    .select("id, slug, title, description, access_mode")
+    .select("id, slug, title, description, access_mode, thumbnail_path")
     .eq("status", "published")
     .order("sort_order")
     .order("title");
@@ -38,7 +40,11 @@ export default async function LearnPage() {
           {courses.map((c) => (
             <Link key={c.id} href={`/learn/${c.slug}`} className="course-card">
               <div className="course-cover" aria-hidden>
-                {c.title.charAt(0).toUpperCase()}
+                {thumbnailUrl(c.thumbnail_path) ? (
+                  <Thumb path={c.thumbnail_path} className="cover-img" />
+                ) : (
+                  c.title.charAt(0).toUpperCase()
+                )}
               </div>
               {c.access_mode === "free" && (
                 <div><span className="badge badge-success">Free</span></div>

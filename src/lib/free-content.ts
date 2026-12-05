@@ -13,12 +13,13 @@ export type FreeResource = {
   file_size_bytes: number | null;
   external_url: string | null;
   sort_order: number;
+  thumbnail_path: string | null;
 };
 
 // storage_path is deliberately NOT in this list: it is never readable by visitors.
 export const FREE_RESOURCE_COLUMNS =
-  "id, course_id, subject_id, title, description, resource_type, mime_type, file_size_bytes, external_url, sort_order";
-
+  "id, course_id, subject_id, title, description, resource_type, mime_type, file_size_bytes, external_url, sort_order, thumbnail_path";
+  
 /**
  * Published resources of one course. Uses the VISITOR'S client, so the database
  * rule (published resource + published free course) decides what is returned.

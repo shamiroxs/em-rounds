@@ -7,8 +7,9 @@ import { bySort } from "@/lib/learning";
 import { groupBySubject, loadPublishedFreeResources } from "@/lib/free-content";
 import { CourseLevelResources, FreeResourceRows } from "@/components/free/free-resources";
 import { getAdEligibility } from "@/lib/ads/eligibility";
+import { Thumb } from "@/components/thumb";
 
-type LectureStub = { id: string; title: string; sort_order: number; topic_id: string };
+type LectureStub = { id: string; title: string; sort_order: number; topic_id: string; thumbnail_path: string | null };
 type TopicRow = { id: string; title: string; description: string | null; sort_order: number; status: string };
 type SubjectRow = {
   id: string; title: string; description: string | null; sort_order: number; status: string;
@@ -68,7 +69,7 @@ export default async function CoursePage({
     if (!admin) throw new Error("Server is not configured.");
     const { data: lectures } = await admin
       .from("lectures")
-      .select("id, title, sort_order, topic_id")
+      .select("id, title, sort_order, topic_id, thumbnail_path")
       .in("topic_id", topicIds)
       .eq("status", "published");
     ((lectures ?? []) as LectureStub[]).sort(bySort).forEach((l) => {
@@ -170,12 +171,14 @@ export default async function CoursePage({
                             <Circle size={20} aria-label="Not completed"
                               style={{ color: "var(--subtle)", flexShrink: 0 }} />
                           )}
+                          <Thumb path={l.thumbnail_path} className="row-thumb" />
                           <span className="lecture-title">{l.title}</span>
                         </Link>
                       ) : (
                         <Link key={l.id} href={checkoutHref} className="lecture-row">
                           <Lock size={18} aria-label="Locked"
                             style={{ color: "var(--subtle)", flexShrink: 0 }} />
+                          <Thumb path={l.thumbnail_path} className="row-thumb" />
                           <span className="lecture-title">{l.title}</span>
                           <span className="badge" style={{ marginLeft: "auto" }}>Locked</span>
                         </Link>

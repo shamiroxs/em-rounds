@@ -7,12 +7,14 @@ import { signPlaybackToken } from "@/lib/mux";
 import { UUID_RE, formatDuration } from "@/lib/learning";
 import { VideoPlayer } from "@/components/learning/video-player";
 import { LectureActions } from "@/components/learning/lecture-actions";
+import { thumbnailUrl } from "@/lib/thumbnails";
 
 type LectureRow = {
   id: string;
   title: string;
   description: string | null;
   media_asset_id: string | null;
+  thumbnail_path: string | null;
   topics: {
     title: string;
     subjects: { title: string; courses: { slug: string; title: string } };
@@ -34,7 +36,7 @@ export default async function LecturePage({
   const { data } = await supabase
     .from("lectures")
     .select(
-      `id, title, description, media_asset_id,
+      `id, title, description, media_asset_id, thumbnail_path,
        topics ( title, subjects ( title, courses ( slug, title ) ) )`,
     )
     .eq("id", lectureId)
@@ -130,7 +132,8 @@ export default async function LecturePage({
         <div>
           {videoStatus === "ok" && playbackId && token ? (
             <VideoPlayer lectureId={lecture.id} playbackId={playbackId}
-              token={token} title={lecture.title} startTime={startTime} />
+              token={token} title={lecture.title} startTime={startTime}
+              poster={thumbnailUrl(lecture.thumbnail_path) ?? undefined} />
           ) : (
             <div className="video-message" role="status">
               <VideoOff size={28} aria-hidden />

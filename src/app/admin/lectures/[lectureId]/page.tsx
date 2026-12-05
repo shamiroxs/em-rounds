@@ -14,6 +14,7 @@ import { DeleteLectureButton } from "@/components/admin/lectures/delete-lecture-
 import { VideoPanel, type VideoView } from "@/components/admin/lectures/video-panel";
 import { ObjectivesEditor } from "@/components/admin/lectures/objectives-editor";
 import { ResourcesEditor } from "@/components/admin/lectures/resources-editor";
+import { ThumbnailEditor } from "@/components/admin/thumbnail-editor";
 
 export const instant = false;
 
@@ -147,6 +148,11 @@ export default async function LectureDetailPage({
           </p>
         </section>
 
+        <section className="surface-card" aria-labelledby="thumb-heading">
+          <h2 id="thumb-heading" className="section-title admin-section-title">Video thumbnail</h2>
+          <ThumbnailEditor kind="lecture" entityId={lecture.id} currentPath={lecture.thumbnail_path ?? null} canEdit={canEdit} />
+        </section>
+        
         <section className="surface-card" aria-labelledby="video-heading">
           <h2 id="video-heading" className="section-title admin-section-title">Video</h2>
           <VideoPanel

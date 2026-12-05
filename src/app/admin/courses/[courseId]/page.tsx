@@ -12,6 +12,7 @@ import { DeleteCourseButton } from "@/components/admin/courses/delete-course-but
 import { ReorderButtons } from "@/components/admin/structure/reorder-buttons";
 import { AccessModeCard } from "@/components/admin/courses/access-mode-card";
 import { ResourceSection } from "@/components/admin/free-resources/resource-section";
+import { ThumbnailEditor } from "@/components/admin/thumbnail-editor";
 
 export const instant = false;
 
@@ -29,7 +30,7 @@ export default async function CourseDetailPage({
 
   const { data: course, error } = await staff.supabase
     .from("courses")
-    .select("id, slug, title, description, status, sort_order, access_mode, created_at, updated_at")
+    .select("id, slug, title, description, status, sort_order, access_mode, thumbnail_path, created_at, updated_at")
     .eq("id", courseId)
     .maybeSingle();
 
@@ -125,6 +126,11 @@ export default async function CourseDetailPage({
             />
           </section>
         )}
+
+        <section className="surface-card" aria-labelledby="thumb-heading">
+          <h2 id="thumb-heading" className="section-title admin-section-title">Thumbnail</h2>
+          <ThumbnailEditor kind="course" entityId={course.id} currentPath={course.thumbnail_path ?? null} canEdit={canEdit} />
+        </section>
 
         <ResourceSection
           staff={staff}
