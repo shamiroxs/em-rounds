@@ -35,13 +35,13 @@ export function FreeResourceRows({
               )}
             </span>
           </Row>
+          {r.resource_type !== "url" && (
+            <DownloadButton resourceId={r.id} label={`Download ${r.title}`} size="2.25rem" />
+          )}
           <span className="badge">
             {TYPE_LABEL[r.resource_type]}
             {r.resource_type !== "url" && formatBytes(r.file_size_bytes) ? ` · ${formatBytes(r.file_size_bytes)}` : ""}
           </span>
-          {r.resource_type !== "url" && (
-            <DownloadButton resourceId={r.id} label={`Download ${r.title}`} size="2.25rem" />
-          )}
         </div>
       ))}
     </div>

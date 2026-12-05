@@ -29,10 +29,10 @@ export function ImageViewer({
         <button type="button" className="viewer-btn" aria-label="Zoom in" disabled={zoom >= 4} onClick={() => setZoom((z) => Math.min(4, +(z + 0.5).toFixed(1)))}>
           <Plus size={18} aria-hidden />
         </button>
+        {actions}
         <button type="button" className="viewer-btn" aria-label="Fit to screen" onClick={() => setZoom(1)}>
           <Maximize2 size={16} aria-hidden />
         </button>
-        {actions}
       </div>
       <div
         className="viewer-stage"
