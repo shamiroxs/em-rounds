@@ -1,17 +1,16 @@
 import { BackButton } from "@/components/back-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { createClient } from "@/lib/supabase/server";
+
+import { Suspense } from "react";
+import AboutAuthActions from "@/components/auth/about-auth-actions";
+import { createClient } from "@/lib/supabase/client";
 
 export const metadata = {
   title: "About",
   description: "About EM ROUNDS with PK, an emergency medicine education platform.",
 };
 
-export default async function AboutPage() {
- const supabase = await createClient();
-  const { data: claims } = await supabase.auth.getClaims();
-
-  const isSignedIn = !!claims?.claims?.sub;
+export default function AboutPage() {
 
   return (
     <main className="app-shell flex flex-col">
@@ -62,12 +61,9 @@ export default async function AboutPage() {
           </p>
         </div>
 
-        {!isSignedIn && (
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <a href="/signup" className="primary-button">Create your account</a>
-            <a href="/login" className="secondary-button">Sign in</a>
-          </div>
-        )}
+        <Suspense fallback={null}>
+        <AboutAuthActions />
+        </Suspense>
       </section>
 
       <footer className="site-footer mt-auto px-6 py-6 text-center text-xs">
