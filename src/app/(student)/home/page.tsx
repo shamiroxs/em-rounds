@@ -78,8 +78,7 @@ export default async function HomePage() {
 
         <HomeSection title="Contact" icon={<Mail size={20} aria-hidden />}>
           <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Have any issues? Email us and mention the
-            email address you registered with.
+            Have any issues? Email Me.
           </p>
           <a
             href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("EM ROUNDS query")}`}

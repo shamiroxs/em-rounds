@@ -12,10 +12,10 @@ export default function Home() {
         </div>
 
           <div className="flex items-center gap-3">
-          <a href="/about" className="secondary-button" aria-label="About">
-            <Info size={20} aria-hidden />
-          </a>
+           
           <ThemeToggle />
+          <Info size={20} aria-hidden />
+
         </div>
       </header>
 
