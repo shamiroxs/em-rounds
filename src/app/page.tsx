@@ -1,4 +1,5 @@
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Info } from "lucide-react";
 
 export default function Home() {
   return (
@@ -11,7 +12,9 @@ export default function Home() {
         </div>
 
           <div className="flex items-center gap-3">
-          <a href="/about" className="secondary-button">About</a>
+          <a href="/about" className="secondary-button" aria-label="About">
+            <Info size={20} aria-hidden />
+          </a>
           <ThemeToggle />
         </div>
       </header>

@@ -1,12 +1,18 @@
 import { BackButton } from "@/components/back-button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
   title: "About",
   description: "About EM ROUNDS with PK, an emergency medicine education platform.",
 };
 
-export default function AboutPage() {
+export default async function AboutPage() {
+ const supabase = await createClient();
+  const { data: claims } = await supabase.auth.getClaims();
+
+  const isSignedIn = !!claims?.claims?.sub;
+
   return (
     <main className="app-shell flex flex-col">
       <header className="site-header mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-7">
@@ -29,8 +35,6 @@ export default function AboutPage() {
           to help medical students, interns and doctors learn emergency medicine in a
           clear, organised and practical way.
         </p>
-
-        {/* TODO: replace or extend this with your own short bio / mission statement. */}
 
         <div className="surface-card mt-8">
           <h2 className="section-title" style={{ fontSize: "1.1rem" }}>What you’ll find here</h2>
@@ -58,10 +62,12 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <a href="/signup" className="primary-button">Create your account</a>
-          <a href="/login" className="secondary-button">Sign in</a>
-        </div>
+        {!isSignedIn && (
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <a href="/signup" className="primary-button">Create your account</a>
+            <a href="/login" className="secondary-button">Sign in</a>
+          </div>
+        )}
       </section>
 
       <footer className="site-footer mt-auto px-6 py-6 text-center text-xs">

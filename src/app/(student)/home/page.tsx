@@ -60,7 +60,7 @@ export default async function HomePage() {
           empty="A lecture picked for you will appear here." />
         <HomeSection title="Recent video" icon={<Clock size={20} aria-hidden />}
           empty="Lectures you watch will appear here." />**/}
-                <HomeSection title="About" icon={<Info size={20} aria-hidden />}>
+          <HomeSection title="About" icon={<Info size={20} aria-hidden />}>
           <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
             Learn more about EM ROUNDS with PK.
           </p>
@@ -78,7 +78,7 @@ export default async function HomePage() {
 
         <HomeSection title="Contact" icon={<Mail size={20} aria-hidden />}>
           <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Questions about courses, payments or your account? Email us and mention the
+            Have any issues? Email us and mention the
             email address you registered with.
           </p>
           <a
