@@ -117,6 +117,20 @@ export function formatBytes(bytes: number | null | undefined): string | null {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+/** Turns a resource title into a safe download file name (no path characters, ASCII only). */
+export function safeFileName(title: string, fallback = "resource"): string {
+  const cleaned = title
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^A-Za-z0-9 ._-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^[.\s]+|[.\s]+$/g, "")
+    .slice(0, 80)
+    .trim();
+  return cleaned || fallback;
+}
+
 export const TYPE_LABEL: Record<ResourceType, string> = {
   pdf: "PDF",
   image: "Image",

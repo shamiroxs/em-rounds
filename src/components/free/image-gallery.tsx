@@ -3,19 +3,23 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImageViewer } from "@/components/free/image-viewer";
+import { DownloadButton } from "@/components/free/download-button";
 
 // Slide-through gallery for an image resource (up to 15 images).
 // Only the image on screen and its neighbours are loaded, each through a short-lived
 // signed address that our server issues after checking access. Images are shown from
-// memory; there is no download button.
+// memory. The toolbar Download button saves the whole resource (one image as is, several as a ZIP).
+
 export function ImageGallery({
   endpoint,
   imageIds,
   title,
+  downloadResourceId,
 }: {
   endpoint: string; // e.g. /api/free-resources/<resourceId>/file
   imageIds: string[];
   title: string;
+  downloadResourceId?: string; // shows the Download button (student pages only)
 }) {
   const [index, setIndex] = useState(0);
   const [urls, setUrls] = useState<Record<string, string>>({});
@@ -86,6 +90,14 @@ export function ImageGallery({
           src={urls[currentId]}
           title={`${title} (image ${index + 1} of ${total})`}
           onSwipe={(d) => go(index + d)}
+          actions={
+            downloadResourceId ? (
+              <DownloadButton
+                resourceId={downloadResourceId}
+                label={total > 1 ? `Download all ${total} images (ZIP)` : "Download image"}
+              />
+            ) : undefined
+          }
         />
       ) : failed[currentId] ? (
         <div className="error-box" role="alert">

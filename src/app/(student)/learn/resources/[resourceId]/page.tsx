@@ -71,11 +71,20 @@ export default async function FreeResourcePage({
           </div>
         ) : (
           <>
-            {resource.resource_type === "pdf" && (
-              <SecureFileViewer endpoint={`/api/free-resources/${resource.id}/file`} title={resource.title} />
+                        {resource.resource_type === "pdf" && (
+              <SecureFileViewer
+                endpoint={`/api/free-resources/${resource.id}/file`}
+                title={resource.title}
+                downloadResourceId={resource.id}
+              />
             )}
             {resource.resource_type === "image" && (
-              <ImageGallery endpoint={`/api/free-resources/${resource.id}/file`} imageIds={imageIds} title={resource.title} />
+              <ImageGallery
+                endpoint={`/api/free-resources/${resource.id}/file`}
+                imageIds={imageIds}
+                title={resource.title}
+                downloadResourceId={resource.id}
+              />
             )}
           </>
         )}

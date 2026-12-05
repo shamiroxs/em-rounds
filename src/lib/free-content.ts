@@ -53,12 +53,12 @@ export function groupBySubject(resources: FreeResource[]) {
  * Creates a short-lived signed URL for ONE file. Callers must have authorised
  * the request first. Server-only (uses the service role).
  */
-export async function signFreeFile(storagePath: string): Promise<string | null> {
+export async function signFreeFile(storagePath: string, downloadName?: string): Promise<string | null> {
   const admin = createAdminClient();
   if (!admin) return null;
   const { data, error } = await admin.storage
     .from(FREE_BUCKET)
-    .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS);
+    .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS, downloadName ? { download: downloadName } : undefined);
   if (error || !data?.signedUrl) return null;
   return data.signedUrl;
 }

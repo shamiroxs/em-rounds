@@ -1,18 +1,20 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 
-// In-app image viewer: fit-to-screen by default, with zoom. No download button,
-// and the image is shown from memory (a blob), not from a stored file address.
+// In-app image viewer: fit-to-screen by default, with zoom. The image is shown from memory
+// (a blob). `actions` are extra toolbar buttons (the download button), shown after fit-to-screen.
 export function ImageViewer({
   src,
   title,
   onSwipe,
+  actions,
 }: {
   src: string;
   title: string;
   onSwipe?: (direction: -1 | 1) => void;
+  actions?: ReactNode;
 }) {
   const [zoom, setZoom] = useState(1);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -30,6 +32,7 @@ export function ImageViewer({
         <button type="button" className="viewer-btn" aria-label="Fit to screen" onClick={() => setZoom(1)}>
           <Maximize2 size={16} aria-hidden />
         </button>
+        {actions}
       </div>
       <div
         className="viewer-stage"

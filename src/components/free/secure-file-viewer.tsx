@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
+import { DownloadButton } from "@/components/free/download-button";
 
 const PdfViewer = dynamic(() => import("@/components/free/pdf-viewer").then((m) => m.PdfViewer), {
   ssr: false,
@@ -12,7 +13,15 @@ const PdfViewer = dynamic(() => import("@/components/free/pdf-viewer").then((m) 
 // visitor may view it), 2) loads the file straight into memory, 3) shows it in the
 // in-app viewer. The address expires after about a minute.
 // (Images use <ImageGallery /> instead.)
-export function SecureFileViewer({ endpoint, title }: { endpoint: string; title: string }) {
+export function SecureFileViewer({
+  endpoint,
+  title,
+  downloadResourceId,
+}: {
+  endpoint: string;
+  title: string;
+  downloadResourceId?: string; // shows the Download button (student pages only)
+}) {
   const [data, setData] = useState<ArrayBuffer | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,5 +46,11 @@ export function SecureFileViewer({ endpoint, title }: { endpoint: string; title:
 
   if (error) return <div className="error-box" role="alert">{error}</div>;
   if (!data) return <div className="skeleton" style={{ height: "60vh" }} aria-busy="true" aria-label="Loading resource" />;
-  return <PdfViewer data={data} title={title} />;
+  return (
+    <PdfViewer
+      data={data}
+      title={title}
+      actions={downloadResourceId ? <DownloadButton resourceId={downloadResourceId} label="Download PDF" /> : undefined}
+    />
+  );
 }

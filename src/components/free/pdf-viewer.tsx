@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus, RotateCcw } from "lucide-react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
 
@@ -9,7 +9,15 @@ const MAX_ZOOM = 3;
 
 // In-app PDF viewer (pdf.js). The file is held in memory and drawn on a canvas:
 // there is no download button and no file URL in the page.
-export function PdfViewer({ data, title }: { data: ArrayBuffer; title: string }) {
+export function PdfViewer({
+  data,
+  title,
+  actions,
+}: {
+  data: ArrayBuffer;
+  title: string;
+  actions?: ReactNode; // extra toolbar buttons (the download button)
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
@@ -138,6 +146,7 @@ export function PdfViewer({ data, title }: { data: ArrayBuffer; title: string })
         <button type="button" className="viewer-btn" aria-label="Zoom in" disabled={zoom >= MAX_ZOOM} onClick={() => setZoom((z) => Math.min(MAX_ZOOM, +(z + 0.25).toFixed(2)))}>
           <Plus size={18} aria-hidden />
         </button>
+        {actions}
         <button type="button" className="viewer-btn" aria-label="Fit to width" onClick={() => setZoom(1)}>
           <RotateCcw size={16} aria-hidden />
         </button>

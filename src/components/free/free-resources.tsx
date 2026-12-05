@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ExternalLink, FileText, Image as ImageIcon } from "lucide-react";
 import type { FreeResource } from "@/lib/free-content";
 import { TYPE_LABEL, formatBytes } from "@/lib/free-resources";
+import { DownloadButton } from "@/components/free/download-button";
 
 function Icon({ type }: { type: FreeResource["resource_type"] }) {
   if (type === "pdf") return <FileText size={20} aria-hidden style={{ flexShrink: 0 }} />;
@@ -22,21 +23,26 @@ export function FreeResourceRows({
   return (
     <div>
       {resources.map((r) => (
-        <Row key={r.id} href={`/learn/resources/${r.id}`} className="lecture-row">
-          <Icon type={r.resource_type} />
-          <span style={{ minWidth: 0, flex: 1 }}>
-            <span className="lecture-title">{r.title}</span>
-            {r.description && (
-              <span className="muted-copy" style={{ display: "block", fontSize: "0.85rem" }}>
-                {r.description.length > 120 ? r.description.slice(0, 120) + "…" : r.description}
-              </span>
-            )}
-          </span>
-          <span className="badge" style={{ marginLeft: "auto" }}>
+        <div key={r.id} className="lecture-row">
+          <Row href={`/learn/resources/${r.id}`} className="free-row-link">
+            <Icon type={r.resource_type} />
+            <span style={{ minWidth: 0, flex: 1 }}>
+              <span className="lecture-title">{r.title}</span>
+              {r.description && (
+                <span className="muted-copy" style={{ display: "block", fontSize: "0.85rem" }}>
+                  {r.description.length > 120 ? r.description.slice(0, 120) + "…" : r.description}
+                </span>
+              )}
+            </span>
+          </Row>
+          <span className="badge">
             {TYPE_LABEL[r.resource_type]}
             {r.resource_type !== "url" && formatBytes(r.file_size_bytes) ? ` · ${formatBytes(r.file_size_bytes)}` : ""}
           </span>
-        </Row>
+          {r.resource_type !== "url" && (
+            <DownloadButton resourceId={r.id} label={`Download ${r.title}`} size="2.25rem" />
+          )}
+        </div>
       ))}
     </div>
   );
