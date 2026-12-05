@@ -6,7 +6,7 @@ export default function Home() {
     <main className="app-shell flex flex-col">
       <header className="site-header mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-7">
         <div>
-         <span className="brand text-xl">
+         <span className="brand text-lg">
           EM ROUNDS <span className="brand-accent">with PK</span>
         </span>
         </div>
