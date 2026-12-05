@@ -3,6 +3,11 @@ import { ShareButton } from "@/components/learning/share-button";
 import { Suspense } from "react";
 import { AnnouncementsPanel } from "@/components/announcements-panel";
 import { requireUser } from "@/lib/auth";
+import Link from "next/link";
+import { Info, Mail } from "lucide-react";
+
+// Shown only on this signed-in page. It is not on the public landing or About page.
+const SUPPORT_EMAIL = "pkroshansahib@gmail.com";
 
 function HomeSection({
   title,
@@ -55,11 +60,34 @@ export default async function HomePage() {
           empty="A lecture picked for you will appear here." />
         <HomeSection title="Recent video" icon={<Clock size={20} aria-hidden />}
           empty="Lectures you watch will appear here." />**/}
+                <HomeSection title="About" icon={<Info size={20} aria-hidden />}>
+          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
+            Learn more about EM ROUNDS with PK.
+          </p>
+          <Link href="/about" className="secondary-button">
+            About EM ROUNDS
+          </Link>
+        </HomeSection>
+
         <HomeSection title="Share" icon={<Share2 size={20} aria-hidden />}>
           <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
             Know a colleague who would benefit?
           </p>
           <ShareButton />
+        </HomeSection>
+
+        <HomeSection title="Contact" icon={<Mail size={20} aria-hidden />}>
+          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
+            Questions about courses, payments or your account? Email us and mention the
+            email address you registered with.
+          </p>
+          <a
+            href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("EM ROUNDS query")}`}
+            className="text-link"
+            style={{ wordBreak: "break-all" }}
+          >
+            {SUPPORT_EMAIL}
+          </a>
         </HomeSection>
       </div>
     </>

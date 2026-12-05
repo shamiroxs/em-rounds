@@ -71,7 +71,7 @@ export default async function FreeResourcePage({
           </div>
         ) : (
           <>
-                        {resource.resource_type === "pdf" && (
+            {resource.resource_type === "pdf" && (
               <SecureFileViewer
                 endpoint={`/api/free-resources/${resource.id}/file`}
                 title={resource.title}

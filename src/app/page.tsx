@@ -10,8 +10,9 @@ export default function Home() {
         </span>
         </div>
 
-        <div className="flex items-center gap-3">
-        <ThemeToggle />
+          <div className="flex items-center gap-3">
+          <a href="/about" className="secondary-button">About</a>
+          <ThemeToggle />
         </div>
       </header>
 
