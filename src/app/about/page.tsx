@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { BackButton } from "@/components/back-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import AboutAuthActions from "@/components/auth/about-auth-actions";
+import AboutBackButton from "@/components/about-back-button";
 
 export const metadata = {
   title: "About",
@@ -16,8 +17,6 @@ const LEARNING_FORMATS = [
   "Video Lectures",
   "MCQs",
 ];
-
-export const instant = false
 
 export default function AboutPage() {
   return (
@@ -33,7 +32,9 @@ export default function AboutPage() {
         className="mx-auto w-full px-6 py-10 sm:py-12"
         style={{ maxWidth: "46rem" }}
       >
-        <BackButton />
+        <Suspense fallback={null}>
+          <AboutBackButton />
+        </Suspense>
 
         <p className="eyebrow" style={{ marginTop: "1.25rem" }}>
           About
