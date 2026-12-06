@@ -57,9 +57,7 @@ export default async function HomePage() {
           <Info size={20} aria-hidden="true" />
         </Link>
 
-        <div className="share-icon-wrapper">
-          <ShareButton />
-        </div>
+        <ShareButton iconOnly className="icon-action-btn" />
 
         <a
           href={INSTAGRAM_URL}

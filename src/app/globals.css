@@ -1364,18 +1364,3 @@ select.field-input, input.field-input, textarea.field-input { max-width: 100%; m
   outline-offset: 2px;
 }
 
-.share-icon-wrapper button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border-radius: 9999px;
-  font-size: 0; /* hides button text while keeping the SVG icon visible */
-}
-
-.share-icon-wrapper button svg {
-  width: 20px;
-  height: 20px;
-}
