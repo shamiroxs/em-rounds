@@ -1,13 +1,14 @@
-import { Clock, ListChecks, PlayCircle, Share2 } from "lucide-react";
+import { Clock, Info, AtSign, ListChecks, Mail, PlayCircle, Share2 } from "lucide-react";
 import { ShareButton } from "@/components/learning/share-button";
 import { Suspense } from "react";
 import { AnnouncementsPanel } from "@/components/announcements-panel";
 import { requireUser } from "@/lib/auth";
 import Link from "next/link";
-import { Info, Mail } from "lucide-react";
+
 
 // Shown only on this signed-in page. It is not on the public landing or About page.
 const SUPPORT_EMAIL = "pkroshansahib@gmail.com";
+const INSTAGRAM_URL = "https://www.instagram.com/em_rounds_with_pk?hvrq=MTB1YWV4MWN5dXlmZg%3D%3D&utm_source=qr";
 
 function HomeSection({
   title,
@@ -20,7 +21,6 @@ function HomeSection({
   empty?: string;
   children?: React.ReactNode;
 }) {
-
   return (
     <section className="surface-card">
       <h2
@@ -43,8 +43,11 @@ export default async function HomePage() {
       <h1 className="page-title">Welcome back</h1>
       <p className="muted-copy">Take a moment, then..</p>
 
-      <div className="relief-card" role="img"
-        aria-label="A circle slowly expanding and shrinking to guide a calm breath">
+      <div
+        className="relief-card"
+        role="img"
+        aria-label="A circle slowly expanding and shrinking to guide a calm breath"
+      >
         <div className="breathe-circle" aria-hidden />
         <p className="relief-text">Breathe in… and out.</p>
       </div>
@@ -60,7 +63,7 @@ export default async function HomePage() {
           empty="A lecture picked for you will appear here." />
         <HomeSection title="Recent video" icon={<Clock size={20} aria-hidden />}
           empty="Lectures you watch will appear here." />**/}
-          <HomeSection title="About" icon={<Info size={20} aria-hidden />}>
+        <HomeSection title="About" icon={<Info size={20} aria-hidden />}>
           <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
             Learn more about EM ROUNDS with PK.
           </p>
@@ -74,6 +77,20 @@ export default async function HomePage() {
             Know a colleague who would benefit?
           </p>
           <ShareButton />
+        </HomeSection>
+
+        <HomeSection title="Instagram" icon={<AtSign size={20} aria-hidden />}>
+          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
+            Follow for quick EM pearls and updates.
+          </p>
+          <a
+            href={INSTAGRAM_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="secondary-button"
+          >
+            @em_rounds_with_pk
+          </a>
         </HomeSection>
 
         <HomeSection title="Contact" icon={<Mail size={20} aria-hidden />}>
