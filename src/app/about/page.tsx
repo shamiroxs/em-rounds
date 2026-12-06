@@ -44,13 +44,13 @@ export default function AboutPage() {
         </h1>
 
         <article className="surface-card mt-7 space-y-5 p-6 sm:p-8">
-          <div className="flex flex-col gap-4 border-b border-current/10 pb-5 sm:flex-row sm:items-center">
+          <div className="flex flex-row items-center gap-4 border-b border-current/10 pb-5">
             <img
               src="/roshan.jpg"
               alt="Dr. Roshan P K"
-              className="h-20 w-20 shrink-0 rounded-full border border-current/15 object-cover object-top"
+              className="h-18 w-18 shrink-0 rounded-full border border-current/15 object-cover object-top"
             />
-            <div>
+            <div className="min-w-0">
               <h2 className="section-title text-xl font-semibold">
                 Dr. Roshan P K
               </h2>
