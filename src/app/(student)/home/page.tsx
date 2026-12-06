@@ -54,6 +54,18 @@ export default async function HomePage() {
 
       
       <nav aria-label="Quick actions" className="quick-actions-row">
+        <Link
+          href="/about"
+          aria-label="About EM ROUNDS"
+          title="About"
+          className="quick-action"
+        >
+          <span className="icon-action-btn">
+            <Info size={19} strokeWidth={1.7} aria-hidden="true" />
+          </span>
+          <span className="quick-action-label">About</span>
+        </Link>
+        
         <a
           href={INSTAGRAM_URL}
           target="_blank"
@@ -73,8 +85,6 @@ export default async function HomePage() {
           <span className="quick-action-label">Share</span>
         </div>
 
-        
-
         <a
           href={mailtoHref}
           aria-label={`Email support (${SUPPORT_EMAIL})`}
@@ -86,18 +96,6 @@ export default async function HomePage() {
           </span>
           <span className="quick-action-label">Contact</span>
         </a>
-
-        <Link
-          href="/about"
-          aria-label="About EM ROUNDS"
-          title="About"
-          className="quick-action"
-        >
-          <span className="icon-action-btn">
-            <Info size={19} strokeWidth={1.7} aria-hidden="true" />
-          </span>
-          <span className="quick-action-label">About</span>
-        </Link>
       </nav>
 
     </>
