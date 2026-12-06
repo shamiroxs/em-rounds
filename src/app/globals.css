@@ -1400,3 +1400,27 @@ select.field-input, input.field-input, textarea.field-input { max-width: 100%; m
     gap: 1rem;
   }
 }
+
+
+
+.viewer-shell:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+
+.viewer-shell:fullscreen .viewer-stage {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.viewer-shell:fullscreen .viewer-image {
+  object-fit: contain;
+  height: auto;
+}
