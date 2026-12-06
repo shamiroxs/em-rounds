@@ -76,56 +76,67 @@ export default async function HomePage() {
         <AnnouncementsPanel supabase={supabase} />
       </Suspense>
 
-      <div className="card-grid">
-        {/**<HomeSection title="Suggested QBank" icon={<ListChecks size={20} aria-hidden />}
-          empty="Suggested practice questions will appear here." /> 
-        <HomeSection title="Suggested video" icon={<PlayCircle size={20} aria-hidden />}
-          empty="A lecture picked for you will appear here." />
-        <HomeSection title="Recent video" icon={<Clock size={20} aria-hidden />}
-          empty="Lectures you watch will appear here." />**/}
-        <HomeSection title="About" icon={<Info size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Learn more about EM ROUNDS with PK.
-          </p>
-          <Link href="/about" className="secondary-button">
-            About EM ROUNDS
-          </Link>
-        </HomeSection>
+      <section className="surface-card" style={{ marginTop: "1rem" }}>
+        <h2 className="section-title" style={{ fontSize: "1.05rem", marginBottom: "0.75rem" }}>
+          More &amp; Connect
+        </h2>
 
-        <HomeSection title="Share" icon={<Share2 size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Know a colleague who would benefit?
-          </p>
-          <ShareButton />
-        </HomeSection>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+            gap: "0.75rem",
+            alignItems: "center",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+            <span className="muted-copy" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+              <Info size={16} aria-hidden />
+              About PK
+            </span>
+            <Link href="/about" className="secondary-button">
+              About EM ROUNDS
+            </Link>
+          </div>
 
-        <HomeSection title="Instagram" icon={<InstagramIcon size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Follow for quick EM pearls and updates.
-          </p>
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="secondary-button"
-          >
-            @em_rounds_with_pk
-          </a>
-        </HomeSection>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+            <span className="muted-copy" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+              <Share2 size={16} aria-hidden />
+              Colleagues
+            </span>
+            <ShareButton />
+          </div>
 
-        <HomeSection title="Contact" icon={<Mail size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Have any issues? Email Me.
-          </p>
-          <a
-            href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("EM ROUNDS query")}`}
-            className="text-link"
-            style={{ wordBreak: "break-all" }}
-          >
-            {SUPPORT_EMAIL}
-          </a>
-        </HomeSection>
-      </div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+            <span className="muted-copy" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+              <AtSign size={16} aria-hidden />
+              Instagram
+            </span>
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="secondary-button"
+            >
+              @em_rounds_with_pk
+            </a>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "0.5rem" }}>
+            <span className="muted-copy" style={{ display: "inline-flex", alignItems: "center", gap: "0.4rem" }}>
+              <Mail size={16} aria-hidden />
+              Support
+            </span>
+            <a
+              href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("EM ROUNDS query")}`}
+              className="text-link"
+              style={{ wordBreak: "break-all", fontSize: "0.9rem" }}
+            >
+              {SUPPORT_EMAIL}
+            </a>
+          </div>
+        </div>
+      </section>
     </>
   );
 }
