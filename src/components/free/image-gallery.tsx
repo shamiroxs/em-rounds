@@ -90,10 +90,6 @@ export function ImageGallery({
           src={urls[currentId]}
           title={`${title} (image ${index + 1} of ${total})`}
           onSwipe={(d) => go(index + d)}
-          onPrevious={() => go(index - 1)}
-          onNext={() => go(index + 1)}
-          canGoPrevious={index > 0}
-          canGoNext={index < total - 1}
           actions={
             downloadResourceId ? (
               <DownloadButton

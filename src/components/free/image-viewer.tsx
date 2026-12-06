@@ -2,10 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
-import {
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
 
 // In-app image viewer: fit-to-screen by default, with zoom. The image is shown from memory
 // (a blob). `actions` are extra toolbar buttons (the download button), shown after fit-to-screen.
@@ -14,19 +10,11 @@ export function ImageViewer({
   title,
   onSwipe,
   actions,
-  onPrevious,
-  onNext,
-  canGoPrevious,
-  canGoNext,
 }: {
   src: string;
   title: string;
   onSwipe?: (direction: -1 | 1) => void;
   actions?: ReactNode;
-  onPrevious?: () => void;
-  onNext?: () => void;
-  canGoPrevious?: boolean;
-  canGoNext?: boolean;
 }) {
   const [zoom, setZoom] = useState(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -101,33 +89,6 @@ export function ImageViewer({
           if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) onSwipe(dx < 0 ? 1 : -1);
         }}
       >
-        {isFullscreen && (
-          <>
-            {onPrevious && (
-              <button
-                type="button"
-                className="fullscreen-nav fullscreen-nav-left"
-                aria-label="Previous image"
-                disabled={!canGoPrevious}
-                onClick={onPrevious}
-              >
-                <ChevronLeft size={32} />
-              </button>
-            )}
-
-            {onNext && (
-              <button
-                type="button"
-                className="fullscreen-nav fullscreen-nav-right"
-                aria-label="Next image"
-                disabled={!canGoNext}
-                onClick={onNext}
-              >
-                <ChevronRight size={32} />
-              </button>
-            )}
-          </>
-        )}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
