@@ -1,40 +1,14 @@
-import { Clock, Info, AtSign, ListChecks, Mail, PlayCircle, Share2 } from "lucide-react";
+import { Info, Mail, Share2 } from "lucide-react";
 import { ShareButton } from "@/components/learning/share-button";
 import { Suspense } from "react";
 import { AnnouncementsPanel } from "@/components/announcements-panel";
 import { requireUser } from "@/lib/auth";
 import Link from "next/link";
 
-
 // Shown only on this signed-in page. It is not on the public landing or About page.
 const SUPPORT_EMAIL = "pkroshansahib@gmail.com";
-const INSTAGRAM_URL = "https://www.instagram.com/em_rounds_with_pk?hvrq=MTB1YWV4MWN5dXlmZg%3D%3D&utm_source=qr";
-
-function HomeSection({
-  title,
-  icon,
-  empty,
-  children,
-}: {
-  title: string;
-  icon: React.ReactNode;
-  empty?: string;
-  children?: React.ReactNode;
-}) {
-  return (
-    <section className="surface-card">
-      <h2
-        className="section-title"
-        style={{ fontSize: "1.1rem", display: "flex", gap: "0.5rem", alignItems: "center" }}
-      >
-        {icon} {title}
-      </h2>
-      <div style={{ marginTop: "0.6rem" }}>
-        {children ?? <p className="muted-copy">{empty}</p>}
-      </div>
-    </section>
-  );
-}
+const INSTAGRAM_URL =
+  "https://www.instagram.com/em_rounds_with_pk?hvrq=MTB1YWV4MWN5dXlmZg%3D%3D&utm_source=qr";
 
 function InstagramIcon({ size = 20 }: { size?: number }) {
   return (
@@ -58,6 +32,8 @@ function InstagramIcon({ size = 20 }: { size?: number }) {
 
 export default async function HomePage() {
   const { supabase } = await requireUser();
+  const mailtoHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("EM ROUNDS query")}`;
+
   return (
     <>
       <h1 className="page-title">Welcome back</h1>
@@ -76,56 +52,35 @@ export default async function HomePage() {
         <AnnouncementsPanel supabase={supabase} />
       </Suspense>
 
-      <div className="card-grid">
-        {/**<HomeSection title="Suggested QBank" icon={<ListChecks size={20} aria-hidden />}
-          empty="Suggested practice questions will appear here." /> 
-        <HomeSection title="Suggested video" icon={<PlayCircle size={20} aria-hidden />}
-          empty="A lecture picked for you will appear here." />
-        <HomeSection title="Recent video" icon={<Clock size={20} aria-hidden />}
-          empty="Lectures you watch will appear here." />**/}
-        <HomeSection title="About" icon={<Info size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Learn more about EM ROUNDS with PK.
-          </p>
-          <Link href="/about" className="secondary-button">
-            About EM ROUNDS
-          </Link>
-        </HomeSection>
+      <nav aria-label="Quick actions" className="quick-actions-row">
+        <Link href="/about" aria-label="About EM ROUNDS" title="About" className="icon-action-btn">
+          <Info size={20} aria-hidden="true" />
+        </Link>
 
-        <HomeSection title="Share" icon={<Share2 size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Know a colleague who would benefit?
-          </p>
+        <div className="share-icon-wrapper">
           <ShareButton />
-        </HomeSection>
+        </div>
 
-        <HomeSection title="Instagram" icon={<InstagramIcon size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Follow for quick EM pearls and updates.
-          </p>
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="secondary-button"
-          >
-            @em_rounds_with_pk
-          </a>
-        </HomeSection>
+        <a
+          href={INSTAGRAM_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram (@em_rounds_with_pk)"
+          title="Instagram"
+          className="icon-action-btn"
+        >
+          <InstagramIcon size={20} />
+        </a>
 
-        <HomeSection title="Contact" icon={<Mail size={20} aria-hidden />}>
-          <p className="muted-copy" style={{ marginBottom: "0.75rem" }}>
-            Have any issues? Email Me.
-          </p>
-          <a
-            href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("EM ROUNDS query")}`}
-            className="text-link"
-            style={{ wordBreak: "break-all" }}
-          >
-            {SUPPORT_EMAIL}
-          </a>
-        </HomeSection>
-      </div>
+        <a
+          href={mailtoHref}
+          aria-label={`Email support (${SUPPORT_EMAIL})`}
+          title="Contact"
+          className="icon-action-btn"
+        >
+          <Mail size={20} aria-hidden="true" />
+        </a>
+      </nav>
     </>
   );
 }
