@@ -52,12 +52,24 @@ export default async function HomePage() {
         <AnnouncementsPanel supabase={supabase} />
       </Suspense>
 
+      
       <nav aria-label="Quick actions" className="quick-actions-row">
-        <Link href="/about" aria-label="About EM ROUNDS" title="About" className="icon-action-btn">
-          <Info size={20} aria-hidden="true" />
+        <Link
+          href="/about"
+          aria-label="About EM ROUNDS"
+          title="About"
+          className="quick-action"
+        >
+          <span className="icon-action-btn">
+            <Info size={19} strokeWidth={1.7} aria-hidden="true" />
+          </span>
+          <span className="quick-action-label">About</span>
         </Link>
 
-        <ShareButton iconOnly className="icon-action-btn" />
+        <div className="quick-action">
+          <ShareButton iconOnly className="icon-action-btn" />
+          <span className="quick-action-label">Share</span>
+        </div>
 
         <a
           href={INSTAGRAM_URL}
@@ -65,20 +77,27 @@ export default async function HomePage() {
           rel="noopener noreferrer"
           aria-label="Instagram (@em_rounds_with_pk)"
           title="Instagram"
-          className="icon-action-btn"
+          className="quick-action"
         >
-          <InstagramIcon size={20} />
+          <span className="icon-action-btn">
+            <InstagramIcon size={19} />
+          </span>
+          <span className="quick-action-label">Instagram</span>
         </a>
 
         <a
           href={mailtoHref}
           aria-label={`Email support (${SUPPORT_EMAIL})`}
           title="Contact"
-          className="icon-action-btn"
+          className="quick-action"
         >
-          <Mail size={20} aria-hidden="true" />
+          <span className="icon-action-btn">
+            <Mail size={19} strokeWidth={1.7} aria-hidden="true" />
+          </span>
+          <span className="quick-action-label">Contact</span>
         </a>
       </nav>
+
     </>
   );
 }

@@ -1331,12 +1331,24 @@ select.field-input, input.field-input, textarea.field-input { max-width: 100%; m
 }
 .thumb-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
+
 .quick-actions-row {
   display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.quick-action {
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
-  margin-top: 1.5rem;
+  gap: 0.4rem;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
 }
 
 .icon-action-btn {
@@ -1350,26 +1362,41 @@ select.field-input, input.field-input, textarea.field-input { max-width: 100%; m
   background: var(--surface-subtle);
   color: var(--muted-foreground);
   cursor: pointer;
-  text-decoration: none;
   transition:
     background 0.2s ease,
     color 0.2s ease,
     transform 0.2s ease;
 }
 
-.icon-action-btn:hover {
+.quick-action:hover .icon-action-btn {
   background: var(--accent);
   color: var(--accent-foreground);
   transform: translateY(-2px);
 }
 
-.icon-action-btn:focus-visible {
+.quick-action-label {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  letter-spacing: 0.01em;
+}
+
+.quick-action:focus-visible,
+.quick-action .icon-action-btn:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 3px;
 }
 
-.icon-action-btn svg {
-  width: 19px;
-  height: 19px;
-  stroke-width: 1.7;
+.quick-action-label {
+  transition: color 0.2s ease;
+}
+
+.quick-action:hover .quick-action-label {
+  color: var(--foreground);
+}
+
+@media (max-width: 380px) {
+  .quick-actions-row {
+    gap: 1rem;
+  }
 }
