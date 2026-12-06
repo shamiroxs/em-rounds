@@ -1,69 +1,130 @@
+import Link from "next/link";
+import { Suspense } from "react";
 import { BackButton } from "@/components/back-button";
 import { ThemeToggle } from "@/components/theme-toggle";
-
-import { Suspense } from "react";
 import AboutAuthActions from "@/components/auth/about-auth-actions";
-import { createClient } from "@/lib/supabase/client";
 
 export const metadata = {
   title: "About",
-  description: "About EM ROUNDS with PK, an emergency medicine education platform.",
+  description:
+    "A note from Dr. Roshan P K, Founder of EM ROUNDS with PK — an emergency medicine education platform.",
 };
 
-export default function AboutPage() {
+const LEARNING_FORMATS = [
+  "High-Yield Flashcards",
+  "Visual Carousels",
+  "Video Lectures",
+  "MCQs",
+];
 
+export const instant = false
+
+export default function AboutPage() {
   return (
     <main className="app-shell flex flex-col">
       <header className="site-header mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-7">
-        <a href="/" className="brand text-xl">
+        <Link href="/" className="brand text-xl">
           EM ROUNDS <span className="brand-accent">with PK</span>
-        </a>
+        </Link>
         <ThemeToggle />
       </header>
 
-      <section className="mx-auto w-full px-6 py-10" style={{ maxWidth: "44rem" }}>
-        <BackButton fallbackHref="/" />
+      <section
+        className="mx-auto w-full px-6 py-10 sm:py-12"
+        style={{ maxWidth: "46rem" }}
+      >
+        <BackButton />
 
-        <p className="eyebrow" style={{ marginTop: "1rem" }}>About</p>
+        <p className="eyebrow" style={{ marginTop: "1.25rem" }}>
+          About
+        </p>
         <h1 className="page-title" style={{ marginTop: "0.5rem" }}>
-          Emergency medicine education, made structured.
+          A Note from the Creator
         </h1>
 
-        <p className="body-copy mt-5">
-          EM ROUNDS with PK is an educational initiative by Dr. Roshan PK. It is built
-          to help medical students, interns and doctors learn emergency medicine in a
-          clear, organised and practical way.
-        </p>
+        <article className="surface-card mt-7 space-y-5 p-6 sm:p-8">
+          <div className="border-b border-current/10 pb-4">
+            <h2 className="section-title text-xl font-semibold">
+              Dr. Roshan P K
+            </h2>
+            <p className="muted-copy mt-1 text-sm font-medium">
+              Founder – EM ROUNDS with PK
+            </p>
+          </div>
 
-        <div className="surface-card mt-8">
-          <h2 className="section-title" style={{ fontSize: "1.1rem" }}>What you’ll find here</h2>
-          <ul className="muted-copy mt-3" style={{ paddingLeft: "1.1rem", lineHeight: 1.8 }}>
-            <li>Structured video lectures on emergency medicine topics.</li>
-            <li>A MCQ question bank to practise and test your understanding.</li>
-            <li>A free content library available to every signed-in learner.</li>
-            <li>Lifetime access to the full learning platform with a one-time purchase.</li>
-          </ul>
-        </div>
-
-        <div className="surface-card mt-6">
-          <h2 className="section-title" style={{ fontSize: "1.1rem" }}>Who it is for</h2>
-          <p className="muted-copy mt-3">
-            MBBS students, interns, residents and consultants who want to strengthen
-            their emergency care knowledge and build confidence.
+          <p className="body-copy font-medium">
+            Welcome to EM ROUNDS with PK!
           </p>
-        </div>
 
-        <div className="surface-card mt-6">
-          <h2 className="section-title" style={{ fontSize: "1.1rem" }}>A note on use</h2>
-          <p className="muted-copy mt-3">
-            Content is for education only. It does not replace clinical judgement,
-            local protocols or supervision by a qualified senior.
+          <p className="body-copy leading-relaxed">
+            As an Emergency Medicine physician, Assistant Professor, and
+            educator, I have always believed that learning Emergency Medicine
+            should be structured, practical, and accessible to everyone involved
+            in patient care.
           </p>
-        </div>
 
-        <Suspense fallback={null}>
-        <AboutAuthActions />
-        </Suspense>
+          <p className="body-copy leading-relaxed">
+            Through my clinical experience and academic journey, I realised the
+            importance of having reliable, simplified, and well-organised
+            learning resources that can be easily accessed whenever needed. This
+            inspired me to create EM ROUNDS with PK.
+          </p>
+
+          <div className="space-y-3 pt-1">
+            <p className="body-copy leading-relaxed">
+              My vision is to build a learning platform that brings together
+              high-yield educational flashcards, visual carousels, video
+              lectures, MCQs, and other valuable learning resources under one
+              roof.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              {LEARNING_FORMATS.map((item) => (
+                <span
+                  key={item}
+                  className="muted-copy rounded-full border border-current/15 px-3 py-1 text-xs font-medium"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <p className="body-copy leading-relaxed">
+            Whether you are a medical student, resident, medical officer, or
+            consultant, I hope this platform helps you strengthen your knowledge,
+            improve clinical understanding, and approach emergency situations
+            with greater confidence.
+          </p>
+
+          <p className="body-copy leading-relaxed">
+            I have created this platform with one simple goal: to make Emergency
+            Medicine education more structured, practical, and accessible.
+          </p>
+
+          <p className="body-copy leading-relaxed">
+            Thank you for being part of this learning journey. I hope EM ROUNDS
+            with PK becomes a valuable companion in your professional growth.
+          </p>
+
+          <p className="body-copy font-medium">Happy Learning!</p>
+
+          <div className="border-t border-current/10 pt-5">
+            <p className="body-copy font-semibold">Dr. Roshan P K</p>
+            <p className="muted-copy mt-1 text-sm leading-relaxed">
+              Founder, EM ROUNDS with PK
+              <br />
+              Assistant Professor, Emergency Medicine
+              <br />
+              Government Medical College, Thiruvananthapuram
+            </p>
+          </div>
+        </article>
+
+        <div className="mt-6">
+          <Suspense fallback={null}>
+            <AboutAuthActions />
+          </Suspense>
+        </div>
       </section>
 
       <footer className="site-footer mt-auto px-6 py-6 text-center text-xs">
