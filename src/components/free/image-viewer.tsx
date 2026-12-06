@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Maximize2, Minus, Plus } from "lucide-react";
 
 // In-app image viewer: fit-to-screen by default, with zoom. The image is shown from memory
@@ -17,9 +17,44 @@ export function ImageViewer({
   actions?: ReactNode;
 }) {
   const [zoom, setZoom] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const viewerRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  const toggleFullscreen = async () => {
+    if (!viewerRef.current) return;
+
+    try {
+      if (!document.fullscreenElement) {
+        await viewerRef.current.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      console.error("Fullscreen error:", error);
+    }
+  };
+
+  useEffect(() => {
+  const handleFullscreenChange = () => {
+    setIsFullscreen(
+      document.fullscreenElement === viewerRef.current
+    );
+  };
+
+  document.addEventListener("fullscreenchange", handleFullscreenChange);
+
+  return () => {
+    document.removeEventListener("fullscreenchange", handleFullscreenChange);
+  };
+}, []);
   return (
-    <div className="viewer-shell" role="group" aria-label={`Image viewer: ${title}`}>
+    <div
+      ref={viewerRef}
+      className={`viewer-shell ${isFullscreen ? "fullscreen" : ""}`}
+      role="group"
+      aria-label={`Image viewer: ${title}`}
+    >
       <div className="viewer-toolbar">
         <span className="viewer-spacer" />
         <button type="button" className="viewer-btn" aria-label="Zoom out" disabled={zoom <= 1} onClick={() => setZoom((z) => Math.max(1, +(z - 0.5).toFixed(1)))}>
@@ -30,8 +65,13 @@ export function ImageViewer({
           <Plus size={18} aria-hidden />
         </button>
         {actions}
-        <button type="button" className="viewer-btn" aria-label="Fit to screen" onClick={() => setZoom(1)}>
-          <Maximize2 size={16} aria-hidden />
+        <button
+          type="button"
+          className="viewer-btn"
+          aria-label="Toggle fullscreen"
+          onClick={toggleFullscreen}
+        >
+          <Maximize2 size={16} />
         </button>
       </div>
       <div
