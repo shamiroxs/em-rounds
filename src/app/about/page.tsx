@@ -44,13 +44,20 @@ export default function AboutPage() {
         </h1>
 
         <article className="surface-card mt-7 space-y-5 p-6 sm:p-8">
-          <div className="border-b border-current/10 pb-4">
-            <h2 className="section-title text-xl font-semibold">
-              Dr. Roshan P K
-            </h2>
-            <p className="muted-copy mt-1 text-sm font-medium">
-              Founder – EM ROUNDS with PK
-            </p>
+          <div className="flex flex-col gap-4 border-b border-current/10 pb-5 sm:flex-row sm:items-center">
+            <img
+              src="/roshan.jpg"
+              alt="Dr. Roshan P K"
+              className="h-20 w-20 shrink-0 rounded-full border border-current/15 object-cover object-top"
+            />
+            <div>
+              <h2 className="section-title text-xl font-semibold">
+                Dr. Roshan P K
+              </h2>
+              <p className="muted-copy mt-1 text-sm font-medium">
+                Founder – EM ROUNDS with PK
+              </p>
+            </div>
           </div>
 
           <p className="body-copy font-medium">
