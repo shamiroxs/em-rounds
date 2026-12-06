@@ -13,12 +13,10 @@ export function BackButton({
   const router = useRouter();
 
   function goBack() {
-    // If there is no earlier page in this tab, go to the fallback instead.
-    if (window.history.length > 1) router.back();
-    else router.push(fallbackHref);
+    router.push(fallbackHref);
   }
 
-   return (
+  return (
     <button
       type="button"
       onClick={goBack}
