@@ -1,3 +1,9 @@
+import { StethoscopeLoader } from "@/components/stethoscope-loader";
+
+export default function QBankLoading() {
+  return <StethoscopeLoader fullscreen />;
+}
+/*
 export default function QBankLoading() {
   return (
     <div className="qb-wrap" aria-busy="true" aria-label="Loading">
@@ -10,4 +16,4 @@ export default function QBankLoading() {
       <div className="skeleton" style={{ height: "10rem" }} />
     </div>
   );
-}
+}*/
