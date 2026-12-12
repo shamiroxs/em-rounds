@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { ImageViewer } from "@/components/free/image-viewer";
 import { DownloadButton } from "@/components/free/download-button";
+import { StethoscopeLoader } from "@/components/stethoscope-loader";
 
 // Slide-through gallery for an image resource (up to 15 images).
 // Only the image on screen and its neighbours are loaded, each through a short-lived
@@ -105,7 +106,7 @@ export function ImageGallery({
           <button type="button" className="text-link" onClick={() => void load(currentId)}>Try again</button>
         </div>
       ) : (
-        <div className="skeleton" style={{ height: "60vh" }} aria-busy="true" aria-label="Loading image" />
+                <StethoscopeLoader compact label="Loading image…" />
       )}
 
       {total > 1 && (

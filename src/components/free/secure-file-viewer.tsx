@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { DownloadButton } from "@/components/free/download-button";
+import { StethoscopeLoader } from "@/components/stethoscope-loader";
 
 const PdfViewer = dynamic(() => import("@/components/free/pdf-viewer").then((m) => m.PdfViewer), {
   ssr: false,
-  loading: () => <div className="skeleton" style={{ height: "60vh" }} aria-busy="true" aria-label="Loading viewer" />,
+    loading: () => <StethoscopeLoader compact label="Opening viewer…" />,
 });
 
 // PDFs. 1) Asks OUR server for a short-lived signed address (the server checks the
@@ -45,7 +46,7 @@ export function SecureFileViewer({
   }, [endpoint]);
 
   if (error) return <div className="error-box" role="alert">{error}</div>;
-  if (!data) return <div className="skeleton" style={{ height: "60vh" }} aria-busy="true" aria-label="Loading resource" />;
+    if (!data) return <StethoscopeLoader compact label="Loading resource…" />;
   return (
     <PdfViewer
       data={data}

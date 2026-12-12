@@ -1495,3 +1495,22 @@ select.field-input, input.field-input, textarea.field-input { max-width: 100%; m
   .steth-chest { animation: none !important; }
   .steth-ecg path { animation: none !important; stroke-dashoffset: 0; }
 }
+
+.steth-loader--compact {
+  min-height: 40vh;
+}
+
+/* Full-screen overlay shown right after clicking a normal (full page load) link. */
+.steth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--page);
+  opacity: 0;
+  animation: steth-fade-in 0.2s ease 0.12s forwards;
+}
+
+.steth-overlay .steth-loader {
+  opacity: 1;
+  animation: none;
+}

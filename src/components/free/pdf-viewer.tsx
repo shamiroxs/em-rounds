@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Minus, Plus, RotateCcw } from "lucide-react";
 import type { PDFDocumentProxy, RenderTask } from "pdfjs-dist";
+import { StethoscopeLoader } from "@/components/stethoscope-loader";
 
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 3;
@@ -153,7 +154,7 @@ export function PdfViewer({
       </div>
 
       <div ref={stageRef} className="viewer-stage" onContextMenu={(e) => e.preventDefault()}>
-        {!doc && <div className="skeleton" style={{ height: "60vh" }} aria-busy="true" aria-label="Loading document" />}
+                {!doc && <StethoscopeLoader compact label="Opening document…" />}
         <canvas ref={canvasRef} className="viewer-canvas" style={{ display: doc ? "block" : "none" }} />
       </div>
     </div>

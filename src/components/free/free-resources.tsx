@@ -4,6 +4,7 @@ import type { FreeResource } from "@/lib/free-content";
 import { TYPE_LABEL, formatBytes } from "@/lib/free-resources";
 import { DownloadButton } from "@/components/free/download-button";
 import { Thumb } from "@/components/thumb";
+import { HardLink } from "@/components/hard-link";
 
 function Icon({ type }: { type: FreeResource["resource_type"] }) {
   if (type === "pdf") return <FileText size={20} aria-hidden style={{ flexShrink: 0 }} />;
@@ -20,7 +21,7 @@ export function FreeResourceRows({
   resources: FreeResource[];
   hardNavigation?: boolean;
 }) {
-  const Row = hardNavigation ? "a" : Link;
+  const Row = hardNavigation ? HardLink : Link;
   return (
     <div>
       {resources.map((r) => (

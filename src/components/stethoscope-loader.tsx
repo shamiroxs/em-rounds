@@ -2,12 +2,15 @@ type Props = {
   label?: string;
   /** Fill the whole screen (for pages that have no layout around them). */
   fullscreen?: boolean;
+
+  /** A smaller block for use inside a page, for example while a PDF downloads. */
+  compact?: boolean;
 };
 
-export function StethoscopeLoader({ label = "Loading…", fullscreen = false }: Props) {
+export function StethoscopeLoader({ label = "Loading…", fullscreen = false, compact = false }: Props) {
   return (
     <div
-      className={`steth-loader${fullscreen ? " steth-loader--full" : ""}`}
+      className={`steth-loader${fullscreen ? " steth-loader--full" : ""}${compact ? " steth-loader--compact" : ""}`}
       role="status"
       aria-live="polite"
     >
