@@ -7,6 +7,7 @@ import { AdBanner } from "@/components/ads/ad-banner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { BottomNav, TopNav } from "@/components/student-nav";
 import { CircleUser } from "lucide-react";
+import { StethoscopeLoader } from "@/components/stethoscope-loader";
 
 // Checks the login inside a Suspense boundary, then shows the page.
 async function AuthGate({ children }: { children: React.ReactNode }) {
@@ -59,7 +60,7 @@ export default function StudentLayout({
         </div>
       </header>
       <main className="page-container">
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<StethoscopeLoader />}>
           <AuthGate>{children}</AuthGate>
         </Suspense>
       </main>
