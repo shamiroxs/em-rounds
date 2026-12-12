@@ -1,9 +1,16 @@
 import { StethoscopeLoader } from "@/components/stethoscope-loader";
 
+export default function Loading() {
+  return <StethoscopeLoader />;
+}
+
+/*
+import { StethoscopeLoader } from "@/components/stethoscope-loader";
+
 export default function QBankLoading() {
   return <StethoscopeLoader fullscreen />;
 }
-/*
+
 export default function QBankLoading() {
   return (
     <div className="qb-wrap" aria-busy="true" aria-label="Loading">
