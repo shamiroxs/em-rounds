@@ -56,16 +56,16 @@
   ],
   "screenshots": [
     {
-      "src": "/screenshots/home-narrow.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
+      "src": "/screenshots/home-narrow.jpeg",
+      "sizes": "1080x2180",
+      "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Home"
     },
     {
-      "src": "/screenshots/learn-narrow.png",
-      "sizes": "1080x1920",
-      "type": "image/png",
+      "src": "/screenshots/learn-narrow.jpeg",
+      "sizes": "1080x2180",
+      "type": "image/jpeg",
       "form_factor": "narrow",
       "label": "Courses"
     },
