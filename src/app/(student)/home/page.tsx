@@ -98,11 +98,6 @@ export default async function HomePage() {
         </a>
       </nav>
 
-      <div className="mt-6 text-center">
-        <Link href="/privacy" className="text-link">
-          Privacy Policy
-        </Link>
-      </div>
     </>
   );
 }
