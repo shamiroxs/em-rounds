@@ -138,8 +138,8 @@ export default async function AccountPage() {
             <UserRound size={18} aria-hidden />
             <span>My Learning</span>
           </Link>
-          <Link href="/privacy" className="secondary-button mt-6 inline-flex items-center justify-center">
-            Privacy Policy
+          <Link href="/privacy" className="secondary-button inline-flex items-center gap-2">
+            <span>Privacy Policy</span>
           </Link>
         </div>
         {(isAdmin || isEditor) && <Link href="/admin" className="admin-link mt-6">Open administration</Link>}       
