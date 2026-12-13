@@ -141,7 +141,9 @@ export default async function AccountPage() {
         </div>
         {(isAdmin || isEditor) && <Link href="/admin" className="admin-link mt-6">Open administration</Link>}
 
-        <a href="/privacy" className="text-link">Privacy Policy</a>
+        <Link href="/privacy" className="secondary-button mt-6 inline-flex items-center justify-center">
+          Privacy Policy
+        </Link>
       </section>
     </main>
   );
