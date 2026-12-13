@@ -2,10 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CheckCircle2 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { CheckoutButton } from "@/components/payments/checkout-button";
+//import { CheckoutButton } from "@/components/payments/checkout-button";
 import { BackButton } from "@/components/back-button";
 import { checkProfileCompleteness } from "@/lib/profile/server";
 import { CHECKOUT_PATH, completeProfileUrl, safeInternalPath } from "@/lib/profile/redirect";
+import { CheckoutPanel } from "@/components/payments/checkout-panel";
+import { getPlayProductId } from "@/lib/payments/google-play";
 
 export default async function CheckoutPage({
   searchParams,
@@ -78,12 +80,7 @@ export default async function CheckoutPage({
       {product.description && (
         <p className="muted-copy" style={{ marginTop: "0.5rem" }}>{product.description}</p>
       )}
-      <p className="page-title" style={{ margin: "1.25rem 0" }}>{price}</p>
-      <ul className="muted-copy" style={{ paddingLeft: "1.1rem", marginBottom: "1.25rem", lineHeight: 1.7 }}>
-        <li>Pay once.</li>
-        <li>Access to the entire platform, forever.</li>
-      </ul>
-      <CheckoutButton />
+        <CheckoutPanel webPrice={price} playSku={getPlayProductId()} />
     </div>
 
     </>
