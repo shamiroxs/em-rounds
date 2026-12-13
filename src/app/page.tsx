@@ -55,7 +55,8 @@ export default function Home() {
       </section>
 
       <footer className="site-footer px-6 py-6 text-center text-xs">
-        © 2026 EM ROUNDS with PK. All rights reserved.
+        © 2026 EM ROUNDS with PK. All rights reserved.{" "}
+        <a href="/privacy" className="text-link">Privacy Policy</a>
       </footer>
     </main>
   );
