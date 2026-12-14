@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.emrounds.app",
+        "sha256_cert_fingerprints": ["CE:65:5D:BD:B3:16:79:88:3F:E5:DE:2A:9D:11:D2:0B:4B:12:B7:E8:05:39:B5:D3:B7:D4:75:EE:C7:8C:8C:A4"]
+      }
+    }]
